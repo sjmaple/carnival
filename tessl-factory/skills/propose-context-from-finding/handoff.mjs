@@ -13,7 +13,7 @@ export function verifyHandoff(events, result, expected) {
       payload?.finding?.id !== expected) throw new Error('Wrong event, project, or finding');
   const finding = result?.data ?? result;
   const attributes = finding?.attributes ?? finding;
-  const recordProject = attributes?.projectId ?? finding?.relationships?.project?.data?.id;
+  const recordProject = attributes?.projectId ?? attributes?.project?.id ?? finding?.project?.id ?? finding?.relationships?.project?.data?.id;
   if (finding?.id !== expected || recordProject !== projectId ||
       attributes.state !== 'open' || !Array.isArray(attributes.tags) ||
       !attributes.tags.includes(routeTag)) throw new Error('Finding is not an open Carnival review-learning record');
