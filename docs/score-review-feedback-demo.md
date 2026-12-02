@@ -1,0 +1,9 @@
+# Demo: learn one scoring rule from review
+
+1. Land the setup PR and confirm the Factory synced **learn-from-score-reviews**. The nightly run is 02:00 Europe/London. Check that the Carnival environment can read GitHub reviews and open draft PRs. Keep the normal factory actions and their size/model routes.
+2. Use three isolated, unmerged demo PRs against the new default branch, one per size. Use a small score read/display example, a medium completed-round save example, and a large score-backed progress example. Each positive fixture deliberately drops a valid zero via a truthiness check. Never merge the demonstration defects, and don't remove existing tests to get a green check. Stage real business changes separately.
+3. Mark the demo PRs ready for review and wait for a real Tessl Reviewer inline finding on each. The lens title is **Zero score treated as missing**. Re-run on the current head if necessary. A clean control with an explicit undefined check should not get the finding.
+4. In Factory, open **learn-from-score-reviews** and use **Run now**, or run `tessl action trigger learn-from-score-reviews` from the configured project. It checks eight eligible recent PRs; at least two distinct verified matches open one draft updating only the Carnival implementation skill. The proposal cites its evidence. A clean or repeated run should not create a new proposal.
+5. Review the proposed skill diff, then merge it if correct. Run one fresh, comparable ticket. Look for a test that distinguishes zero from no score, and re-run the same lens on its PR. Show the before/after to a human reviewer; the learning action does not merge anything.
+
+Use only the intended Factory for live ticket routing. For a presentation, keep the before/after artifact links open; do not rely on a new large run completing on stage.

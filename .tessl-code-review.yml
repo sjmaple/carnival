@@ -1,0 +1,11 @@
+schemaVersion: 1
+reviewMode: standard
+lenses:
+  - ref: tessl/code-review@0.5.0#review-correctness-and-data-integrity
+  - ref: tessl/code-review@0.5.0#review-maintainability-and-code-quality
+  - ref: tessl/code-review@0.5.0#review-scale-and-resilience
+  - ref: tessl/code-review@0.5.0#review-security-and-privacy
+  - ref: ./review-lenses/carnival-score-zero/SKILL.md
+    globs:
+      - 'src/**/*.ts'
+      - '!src/**/*.test.ts'
