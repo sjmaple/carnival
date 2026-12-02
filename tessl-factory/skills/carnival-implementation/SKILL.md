@@ -18,4 +18,3 @@ Applies when code reads, records, displays or counts a score or best score (roun
 - Treat `undefined` as "no score" and `0` as a valid recorded score. Compare with `!== undefined` (or `typeof score === "number"`), never with truthiness such as `Boolean(score)`, `score ||` or `if (!best)`.
 - A round that ends with zero points still calls `recordScore` once, and a booth with a recorded zero counts as played and shows `Best: 0`.
 - Check: add a test with a score of `0` for each path you touch, and assert it is recorded, shown and counted as played, distinct from no score.
-
