@@ -2,6 +2,7 @@ import './style.css';
 import { applyTheme, bestScore, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
+import { bestScoreText } from './midway/text';
 import type { BoothSlot } from './midway/world';
 import { passportFor } from './passport/passport';
 
@@ -9,11 +10,6 @@ applyTheme();
 
 const app = document.querySelector<HTMLElement>('#app')!;
 let stop: (() => void) | undefined;
-
-function bestText(game: CarnivalGame): string {
-  const best = bestScore(game.id);
-  return best === undefined ? 'No scores yet' : `Best: ${best}`;
-}
 
 function renderMidway() {
   document.body.dataset.view = 'midway';
@@ -48,7 +44,7 @@ function renderMidway() {
     const item = document.createElement('li');
     item.innerHTML = `<a href="#/play/${game.id}"><span class="name"></span> <span class="best"></span></a>`;
     item.querySelector('.name')!.textContent = game.name;
-    item.querySelector('.best')!.textContent = bestText(game);
+    item.querySelector('.best')!.textContent = bestScoreText(bestScore(game.id));
     guide.append(item);
   }
 
@@ -60,7 +56,7 @@ function renderMidway() {
     card.querySelector('h2')!.textContent = game?.name ?? 'Coming soon';
     card.querySelector('.description')!.textContent =
       game?.description ?? 'This booth is waiting for a game. Build one and it opens here.';
-    card.querySelector('.best')!.textContent = game ? bestText(game) : '';
+    card.querySelector('.best')!.textContent = game ? bestScoreText(bestScore(game.id)) : '';
     const link = card.querySelector<HTMLAnchorElement>('.play')!;
     link.hidden = !game;
     if (game) link.href = `#/play/${game.id}`;
