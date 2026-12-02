@@ -285,6 +285,11 @@ kbd {
   font-size: 18px;
 }
 
+.passport-next {
+  margin: 0;
+  color: var(--color-muted);
+}
+
 .milestones,
 .stamps {
   display: grid;
