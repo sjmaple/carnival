@@ -6,6 +6,7 @@ import {
   SPAWN_INTERVAL,
   createState,
   pop,
+  shouldRecordScore,
   spawn,
   step,
   type Balloon,
@@ -85,5 +86,19 @@ describe('balloon pop', () => {
     expect(state.balloons[0].y).toBeLessThan(start);
     step(state, 20, () => 0.5);
     expect(state.balloons.every((b) => b.y > -b.radius)).toBe(true);
+  });
+
+  it('saves a positive score once the round is over, and only once', () => {
+    const state = createState();
+    state.score = POINTS_PER_POP;
+    state.phase = 'over';
+    expect(shouldRecordScore(state, false)).toBe(true);
+    expect(shouldRecordScore(state, true)).toBe(false);
+  });
+
+  it('does not save while the round is still playing', () => {
+    const state = createState();
+    state.score = POINTS_PER_POP;
+    expect(shouldRecordScore(state, false)).toBe(false);
   });
 });
