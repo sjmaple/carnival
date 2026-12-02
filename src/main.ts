@@ -4,6 +4,7 @@ import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
 import { passportFor } from './passport/passport';
+import { playHref, progressFor } from './passport/progress';
 
 applyTheme();
 
@@ -98,6 +99,7 @@ function renderPassport() {
         <h1>Carnival Passport</h1>
       </div>
       <p class="passport-summary"></p>
+      <p class="passport-progress"></p>
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
       <h2>Booths</h2>
@@ -107,6 +109,19 @@ function renderPassport() {
   const total = passport.stamps.length;
   app.querySelector('.passport-summary')!.textContent =
     `You've played ${passport.playedCount} of ${total} ${total === 1 ? 'booth' : 'booths'}.`;
+
+  const progress = progressFor(passport.stamps);
+  const progressLine = app.querySelector('.passport-progress')!;
+  if (progress.next) {
+    progressLine.innerHTML = `<span class="remaining"></span> Next up: <a class="next-booth"></a>`;
+    progressLine.querySelector('.remaining')!.textContent =
+      `${progress.remaining} ${progress.remaining === 1 ? 'booth' : 'booths'} to go.`;
+    const link = progressLine.querySelector<HTMLAnchorElement>('.next-booth')!;
+    link.textContent = progress.next.game.name;
+    link.href = playHref(progress.next);
+  } else if (progress.total > 0) {
+    progressLine.textContent = 'Every booth stamped. Well played!';
+  }
 
   const milestones = app.querySelector('.milestones')!;
   for (const milestone of passport.milestones) {
@@ -128,7 +143,7 @@ function renderPassport() {
     item.querySelector('.status')!.textContent = stamp.played ? 'Played' : 'Not played';
     item.querySelector('.best')!.textContent =
       stamp.best === undefined ? '' : `Best: ${stamp.best}`;
-    item.querySelector<HTMLAnchorElement>('.play')!.href = `#/play/${stamp.game.id}`;
+    item.querySelector<HTMLAnchorElement>('.play')!.href = playHref(stamp);
     stamps.append(item);
   }
 }
