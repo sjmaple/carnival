@@ -40,6 +40,9 @@ src/
     render.ts             drawing the scenery, booths and people
     palette.ts            the map's scenery colours, built on the theme
     midway.ts             input, camera and the animation loop
+  passport/               the Carnival Passport page (#/passport)
+    passport.ts           booths played and milestones, from stored scores
+    passport.test.ts
   carnival/               shared base every game uses
     registry.ts           the CarnivalGame shape and the registry
     scores.ts             recordScore, bestScore, topScores

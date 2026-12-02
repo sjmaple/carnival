@@ -3,6 +3,7 @@ import { applyTheme, bestScore, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
+import { passportFor } from './passport/passport';
 
 applyTheme();
 
@@ -32,6 +33,7 @@ function renderMidway() {
       <nav class="midway-guide" aria-label="Booths">
         <h2>Booths</h2>
         <ul></ul>
+        <a class="passport-link" href="#/passport">Your Carnival Passport</a>
       </nav>
       <div class="booth-card" aria-live="polite" hidden>
         <h2></h2>
@@ -86,6 +88,51 @@ function renderGame(game: CarnivalGame) {
   stop = game.start(app.querySelector('canvas')!);
 }
 
+function renderPassport() {
+  document.body.dataset.view = 'passport';
+  const passport = passportFor(registry.all(), bestScore);
+  app.innerHTML = `
+    <section class="passport">
+      <div class="game-header">
+        <a href="#/">← Back to the midway</a>
+        <h1>Carnival Passport</h1>
+      </div>
+      <p class="passport-summary"></p>
+      <h2>Milestones</h2>
+      <ul class="milestones"></ul>
+      <h2>Booths</h2>
+      <ul class="stamps"></ul>
+    </section>`;
+
+  const total = passport.stamps.length;
+  app.querySelector('.passport-summary')!.textContent =
+    `You've played ${passport.playedCount} of ${total} ${total === 1 ? 'booth' : 'booths'}.`;
+
+  const milestones = app.querySelector('.milestones')!;
+  for (const milestone of passport.milestones) {
+    const item = document.createElement('li');
+    item.classList.toggle('earned', milestone.earned);
+    item.innerHTML = `<span class="name"></span> <span class="status"></span><p class="description"></p>`;
+    item.querySelector('.name')!.textContent = milestone.name;
+    item.querySelector('.status')!.textContent = milestone.earned ? 'Earned' : 'Not yet';
+    item.querySelector('.description')!.textContent = milestone.description;
+    milestones.append(item);
+  }
+
+  const stamps = app.querySelector('.stamps')!;
+  for (const stamp of passport.stamps) {
+    const item = document.createElement('li');
+    item.classList.toggle('played', stamp.played);
+    item.innerHTML = `<span class="name"></span> <span class="status"></span> <span class="best"></span> <a class="play">Play</a>`;
+    item.querySelector('.name')!.textContent = stamp.game.name;
+    item.querySelector('.status')!.textContent = stamp.played ? 'Played' : 'Not played';
+    item.querySelector('.best')!.textContent =
+      stamp.best === undefined ? '' : `Best: ${stamp.best}`;
+    item.querySelector<HTMLAnchorElement>('.play')!.href = `#/play/${stamp.game.id}`;
+    stamps.append(item);
+  }
+}
+
 function route() {
   stop?.();
   stop = undefined;
@@ -93,6 +140,7 @@ function route() {
   const match = location.hash.match(/^#\/play\/([\w-]+)$/);
   const game = match ? registry.get(match[1]) : undefined;
   if (game) renderGame(game);
+  else if (location.hash === '#/passport') renderPassport();
   else renderMidway();
 }
 
