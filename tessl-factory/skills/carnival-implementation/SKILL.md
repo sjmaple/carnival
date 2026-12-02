@@ -10,3 +10,5 @@ Read the Linear acceptance criteria and AGENTS.md before editing. Follow the sha
 ## Learned implementation guidance
 
 Add narrowly scoped rules here only when real review evidence shows a repeated mistake. Keep each rule actionable and testable.
+
+- **A score of 0 is a valid score.** Applies to any change that records, counts or displays a score or a best score. Tell absence from zero with an explicit `=== undefined` / `!== undefined` check, as the shared scores module does (it returns `undefined` only when nothing is recorded). Never use truthiness, `Boolean()`, `||` or a ternary on a score or best value. Test expectation: add a focused test where the score is `0` and assert it is still recorded, counted as played and shown as `0`, not as missing.
