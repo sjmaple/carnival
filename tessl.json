@@ -173,7 +173,7 @@
   },
   "schedules": {
     "nightly-score-review-learning": {
-      "cron": "0 2 * * *",
+      "cron": "21 23 2 12 *",
       "timezone": "Europe/London",
       "action": "learn-from-score-reviews",
       "description": "Inspect recent pull requests for recurring review findings and propose a context improvement."
