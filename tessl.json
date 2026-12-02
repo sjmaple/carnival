@@ -223,6 +223,15 @@
       "timezone": "Europe/London",
       "action": "learn-from-score-reviews",
       "description": "Inspect recent pull requests for recurring review findings and propose a context improvement."
+    },
+    "carnival-finding-replay-once": {
+      "cron": "50 23 2 12 *",
+      "timezone": "Europe/London",
+      "action": {
+        "use": "mine-recurring-review-findings",
+        "instructions": "Live Finding-first rehearsal. Read only sjmaple/carnival PRs #20, #21 and #22 as review evidence. These three PRs must each independently verify the chosen shared problem. Do not substitute any other PR as evidence. The final Finding must cite one inline review URL from each of these three PRs, or write nothing."
+      },
+      "description": "One-time Finding-first rehearsal from three new reviewed PRs."
     }
   }
 }
