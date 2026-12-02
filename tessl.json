@@ -17,20 +17,39 @@
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
-      "model": "claude-haiku-5-5"
+      "model": "claude-haiku-5-5",
+      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
     },
     "implement-medium": {
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
-      "model": "claude-sonnet-5-5"
+      "model": "claude-sonnet-5-5",
+      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
     },
     "implement-large": {
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
       "model": "claude-opus-5-5",
-      "timeout": "4h"
+      "timeout": "4h",
+      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
+    },
+    "learn-from-score-reviews": {
+      "description": "Turn recurring score review findings into a proposed Carnival implementation skill update.",
+      "skill": "file:tessl-factory#learn-from-score-reviews",
+      "environment": "carnival-factory",
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "timeout": "20m",
+      "concurrency": {
+        "keys": [
+          {
+            "key": "carnival-score-review-learning",
+            "limit": 1
+          }
+        ]
+      }
     }
   },
   "triggers": {
@@ -150,6 +169,14 @@
         ]
       },
       "action": "implement-large"
+    }
+  },
+  "schedules": {
+    "nightly-score-review-learning": {
+      "cron": "0 2 * * *",
+      "timezone": "Europe/London",
+      "action": "learn-from-score-reviews",
+      "description": "Check the eight latest eligible PRs for a repeated score handling mistake."
     }
   }
 }
