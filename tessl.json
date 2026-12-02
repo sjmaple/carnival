@@ -50,6 +50,30 @@
           }
         ]
       }
+    },
+    "mine-recurring-review-findings": {
+      "skill": "file:tessl-factory#mine-recurring-review-findings",
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "timeout": "20m",
+      "concurrency": {
+        "keys": [
+          {
+            "key": "carnival-finding-miner",
+            "limit": 1
+          }
+        ]
+      }
+    },
+    "propose-context-from-finding": {
+      "skill": "file:tessl-factory#propose-context-from-finding",
+      "environment": "carnival-factory",
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "timeout": "20m",
+      "params": {
+        "FINDING_ID": "string"
+      }
     }
   },
   "triggers": {
@@ -169,6 +193,28 @@
         ]
       },
       "action": "implement-large"
+    },
+    "new-carnival-context-finding": {
+      "on": [
+        "tessl:finding.created"
+      ],
+      "when": {
+        "event.project.id": "01a164c3-d56d-7235-a985-b6f062099c14"
+      },
+      "concurrency": {
+        "keys": [
+          {
+            "key": "carnival-context:{{ event.finding.id }}",
+            "limit": 1
+          }
+        ]
+      },
+      "action": {
+        "use": "propose-context-from-finding",
+        "inputs": {
+          "FINDING_ID": "{{ event.finding.id }}"
+        }
+      }
     }
   },
   "schedules": {
