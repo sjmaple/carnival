@@ -263,3 +263,81 @@ kbd {
   cursor: crosshair;
   touch-action: none;
 }
+
+.midway-guide .passport-link {
+  display: block;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-muted);
+  color: var(--color-accent);
+}
+
+.passport h2 {
+  margin: 24px 0 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.passport-summary {
+  margin: 0;
+  font-size: 18px;
+}
+
+.milestones,
+.stamps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestones li,
+.stamps li {
+  padding: 12px 16px;
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.milestones li.earned,
+.stamps li.played {
+  border-color: var(--color-accent);
+}
+
+.milestones .name,
+.stamps .name {
+  font-weight: bold;
+}
+
+.milestones .status,
+.stamps .status,
+.stamps .best {
+  margin-left: 8px;
+  color: var(--color-muted);
+}
+
+.milestones li.earned .status,
+.stamps li.played .status {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.milestones .description {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+}
+
+.stamps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.stamps .play {
+  margin-left: auto;
+  padding: 6px 16px;
+}
