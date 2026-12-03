@@ -66,3 +66,22 @@ export function passportFor(
     ],
   };
 }
+
+export type PassportFilter = 'all' | 'played' | 'unplayed';
+
+export const PASSPORT_FILTERS: readonly PassportFilter[] = ['all', 'played', 'unplayed'];
+
+/** Narrows stamps by played status, keeping their order. */
+export function filterStamps(
+  stamps: readonly PassportStamp[],
+  filter: PassportFilter,
+): PassportStamp[] {
+  if (filter === 'all') return [...stamps];
+  return stamps.filter((stamp) => stamp.played === (filter === 'played'));
+}
+
+export function emptyFilterMessage(filter: PassportFilter): string {
+  if (filter === 'played') return "You haven't played any booths yet.";
+  if (filter === 'unplayed') return "You've played every booth. Nothing left to try!";
+  return 'There are no booths yet.';
+}
