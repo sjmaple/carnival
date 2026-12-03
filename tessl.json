@@ -74,6 +74,22 @@
       "params": {
         "FINDING_ID": "string"
       }
+    },
+    "replay-carnival-review-findings": {
+      "skill": "file:tessl-factory#mine-recurring-review-findings",
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "timeout": "20m",
+      "concurrency": {
+        "keys": [
+          {
+            "key": "carnival-finding-miner",
+            "limit": 1
+          }
+        ]
+      },
+      "description": "Manually replay the reviewed Carnival demo without changing the Sunday schedule.",
+      "instructions": "Authorized one-time Carnival demo replay. Set replay marker carnival-review-replay-20261204. Use only sjmaple/carnival PRs #20, #21 and #22 as review evidence. Each of these three PRs must independently verify the same mistake; if any is missing or not verified, publish nothing. Never reuse another replay marker."
     }
   },
   "triggers": {
@@ -221,8 +237,8 @@
     "nightly-score-review-learning": {
       "cron": "0 2 * * 0",
       "timezone": "Europe/London",
-      "action": "learn-from-score-reviews",
-      "description": "Inspect recent pull requests for recurring review findings and propose a context improvement."
+      "action": "mine-recurring-review-findings",
+      "description": "Sunday review mining: record a Finding for repeated implementation mistakes."
     }
   }
 }

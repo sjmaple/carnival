@@ -1,11 +1,12 @@
-# Experimental Finding-to-context handoff
+# Carnival Finding-to-context rehearsal
 
-This configuration is staged for isolated testing. The existing direct-to-draft learner, Sunday 02:00 UK schedule and Linear routes remain unchanged. The experimental miner has no schedule.
+The normal learner runs on Sundays at 02:00 Europe/London. It publishes a Finding when review evidence establishes a recurring implementation mistake; it does not push code. Existing Linear and implementation routes are unchanged.
 
-1. After explicitly activating this branch's configuration in a trusted Factory test setup, run `mine-recurring-review-findings` manually. A cloud run that is not attached to the Loop cannot publish a Finding.
-2. Confirm the run groups reviewed changes by underlying mistake and publishes a single native Finding with at least two distinct inline review URLs. A recurring zero-score defect is an example, not a filter.
-3. Confirm the project receives `tessl:finding.created` and starts `propose-context-from-finding` with that Finding ID. The action refuses unrelated, closed, unproven, and wrong-project Findings.
-4. Confirm a draft PR is linked on the record and only the shared implementation skill changed. The same event delivered twice must not create a second PR. Keep the draft unmerged when rehearsing.
-5. Verify a subsequent implementation only after a human merges an approved context change. Until the live handoff is verified, keep the original demo path.
+To replay the staged demonstration without waiting until Sunday, manually trigger **replay-carnival-review-findings** from the configured project: `tessl action trigger replay-carnival-review-findings`. This one-shot replay uses only the live review findings on [#20](https://github.com/sjmaple/carnival/pull/20), [#21](https://github.com/sjmaple/carnival/pull/21) and [#22](https://github.com/sjmaple/carnival/pull/22). Historical Findings stay intact, and repeat triggers for the same replay marker cannot intentionally create another Finding.
+
+1. Open the new Finding and show its three evidence links.
+2. Watch `tessl:finding.created` start `propose-context-from-finding`. Its draft PR should quote the Finding ID and change only `tessl-factory/skills/carnival-implementation/SKILL.md`.
+3. Review and merge the learned skill. Open a fresh issue without mentioning the edge case. Verify its implementation and Tessl review. [#24](https://github.com/sjmaple/carnival/pull/24) is the previous proof, not an input to this replay.
+4. Leave the three deliberately faulty evidence PRs unmerged. Reset learned context and use a new approved replay marker before another replay.
 
 Technical references: [Finding creation payload](https://tessl.io/registry/tessl/learn-from-past-work/files/skills/learn-from-review-feedback/references/findings-delivery.md) and [Tessl event shapes](https://docs.tessl.io/reference/actions-triggers-schedules#event-shapes).
