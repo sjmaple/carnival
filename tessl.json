@@ -235,7 +235,7 @@
   },
   "schedules": {
     "nightly-score-review-learning": {
-      "cron": "52 8 3 12 *",
+      "cron": "0 2 * * 0",
       "timezone": "Europe/London",
       "action": "mine-recurring-review-findings",
       "description": "Sunday review mining: record a Finding for repeated implementation mistakes."
