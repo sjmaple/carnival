@@ -237,7 +237,13 @@ kbd {
 }
 
 @media (max-width: 720px) {
-  .midway-help,
+  .midway-help {
+    right: 16px;
+    max-width: none;
+    /* Taps on the hint still reach the map and walk the player. */
+    pointer-events: none;
+  }
+
   .midway-credit {
     display: none;
   }
