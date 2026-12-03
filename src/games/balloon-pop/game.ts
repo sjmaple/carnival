@@ -79,6 +79,21 @@ export function step(state: BalloonPopState, dt: number, random: () => number = 
   if (state.timeLeft === 0) state.phase = 'over';
 }
 
+/**
+ * Saves the score once, when the round has ended. Returns whether the round has been saved,
+ * so the caller can keep it from saving twice.
+ */
+export function saveRoundScore(
+  state: BalloonPopState,
+  alreadySaved: boolean,
+  save: (score: number) => void,
+): boolean {
+  if (alreadySaved) return true;
+  if (state.phase !== 'over' || !state.score) return false;
+  save(state.score);
+  return true;
+}
+
 function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
   const { colors } = theme;
 
@@ -162,10 +177,9 @@ export const balloonPop: CarnivalGame = {
       const dt = Math.min((time - last) / 1000, 0.05);
       last = time;
       step(state, dt);
-      if (state.phase === 'over' && !scoreRecorded) {
-        recordScore(balloonPop.id, state.score);
-        scoreRecorded = true;
-      }
+      scoreRecorded = saveRoundScore(state, scoreRecorded, (score) =>
+        recordScore(balloonPop.id, score),
+      );
       draw(ctx, state);
       frame = requestAnimationFrame(loop);
     };
