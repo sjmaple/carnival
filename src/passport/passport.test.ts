@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createScoreBoard, type CarnivalGame } from '../carnival';
-import { explorerTarget, passportFor } from './passport';
+import { emptyFilterMessage, explorerTarget, filterStamps, passportFor } from './passport';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -110,5 +110,36 @@ describe('carnival passport', () => {
     expect(explorerTarget(2)).toBe(2);
     expect(explorerTarget(3)).toBe(3);
     expect(explorerTarget(7)).toBe(3);
+  });
+});
+
+describe('passport filters', () => {
+  const scores: Record<string, number> = { 'coconut-shy': 0, 'candy-floss': 40 };
+  const passport = passportFor(games, (id) => scores[id]);
+  const ids = (filter: Parameters<typeof filterStamps>[1]) =>
+    filterStamps(passport.stamps, filter).map((s) => s.game.id);
+
+  it('keeps every booth in registry order for All', () => {
+    expect(ids('all')).toEqual(['water-cannon', 'coconut-shy', 'ring-toss', 'candy-floss']);
+  });
+
+  it('counts a recorded score of zero as played', () => {
+    expect(ids('played')).toEqual(['coconut-shy', 'candy-floss']);
+    expect(ids('unplayed')).toEqual(['water-cannon', 'ring-toss']);
+  });
+
+  it('does not change the overall progress total', () => {
+    filterStamps(passport.stamps, 'unplayed');
+    expect(passport.playedCount).toBe(2);
+    expect(passport.stamps).toHaveLength(4);
+  });
+
+  it('gives each empty filter a message', () => {
+    const none = passportFor(games, () => undefined);
+    const all = passportFor(games, () => 1);
+    expect(filterStamps(none.stamps, 'played')).toEqual([]);
+    expect(filterStamps(all.stamps, 'unplayed')).toEqual([]);
+    expect(emptyFilterMessage('played')).toMatch(/haven't played any/);
+    expect(emptyFilterMessage('unplayed')).toMatch(/every booth/);
   });
 });

@@ -3,7 +3,13 @@ import { applyTheme, bestScore, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
-import { passportFor } from './passport/passport';
+import {
+  PASSPORT_FILTERS,
+  emptyFilterMessage,
+  filterStamps,
+  passportFor,
+  type PassportFilter,
+} from './passport/passport';
 
 applyTheme();
 
@@ -88,7 +94,7 @@ function renderGame(game: CarnivalGame) {
   stop = game.start(app.querySelector('canvas')!);
 }
 
-function renderPassport() {
+function renderPassport(filter: PassportFilter = 'all') {
   document.body.dataset.view = 'passport';
   const passport = passportFor(registry.all(), bestScore);
   app.innerHTML = `
@@ -101,6 +107,8 @@ function renderPassport() {
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
       <h2>Booths</h2>
+      <div class="passport-filters" role="group" aria-label="Filter booths"></div>
+      <p class="stamps-empty" hidden></p>
       <ul class="stamps"></ul>
     </section>`;
 
@@ -119,8 +127,23 @@ function renderPassport() {
     milestones.append(item);
   }
 
+  const filters = app.querySelector('.passport-filters')!;
+  for (const option of PASSPORT_FILTERS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = option[0].toUpperCase() + option.slice(1);
+    button.setAttribute('aria-pressed', String(option === filter));
+    button.addEventListener('click', () => renderPassport(option));
+    filters.append(button);
+  }
+
+  const visible = filterStamps(passport.stamps, filter);
+  const empty = app.querySelector<HTMLElement>('.stamps-empty')!;
+  empty.hidden = visible.length > 0;
+  empty.textContent = emptyFilterMessage(filter);
+
   const stamps = app.querySelector('.stamps')!;
-  for (const stamp of passport.stamps) {
+  for (const stamp of visible) {
     const item = document.createElement('li');
     item.classList.toggle('played', stamp.played);
     item.innerHTML = `<span class="name"></span> <span class="status"></span> <span class="best"></span> <a class="play">Play</a>`;
