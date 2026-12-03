@@ -66,3 +66,26 @@ export function passportFor(
     ],
   };
 }
+
+export interface PassportProgress {
+  played: number;
+  remaining: number;
+  total: number;
+  /** The first booth, in midway order, the player hasn't played yet. */
+  next: CarnivalGame | undefined;
+  /** True once every booth has a stamp. */
+  complete: boolean;
+}
+
+/** How far through the midway the player is, and which booth to try next. */
+export function progressFor(passport: Passport): PassportProgress {
+  const unplayed = passport.stamps.filter((stamp) => !stamp.best);
+  const total = passport.stamps.length;
+  return {
+    played: total - unplayed.length,
+    remaining: unplayed.length,
+    total,
+    next: unplayed[0]?.game,
+    complete: total > 0 && unplayed.length === 0,
+  };
+}
