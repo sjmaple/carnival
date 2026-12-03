@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createScoreBoard, type CarnivalGame } from '../carnival';
-import { explorerTarget, passportFor } from './passport';
+import { explorerTarget, passportFor, progressFor } from './passport';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -110,5 +110,33 @@ describe('carnival passport', () => {
     expect(explorerTarget(2)).toBe(2);
     expect(explorerTarget(3)).toBe(3);
     expect(explorerTarget(7)).toBe(3);
+  });
+});
+
+describe('passport progress', () => {
+  it('points a fresh player at the first booth', () => {
+    const board = createScoreBoard(memoryStorage());
+    const progress = progressFor(passportFor(games, board.best));
+    expect(progress).toMatchObject({ played: 0, remaining: 4, total: 4, complete: false });
+    expect(progress.next?.id).toBe('water-cannon');
+  });
+
+  it('counts played booths and points at the first one left', () => {
+    const board = createScoreBoard(memoryStorage());
+    board.record('water-cannon', 120);
+    board.record('ring-toss', 15);
+    const passport = passportFor(games, board.best);
+    const progress = progressFor(passport);
+    expect(progress).toMatchObject({ played: 2, remaining: 2, total: 4, complete: false });
+    expect(progress.played).toBe(passport.playedCount);
+    expect(progress.next?.id).toBe('coconut-shy');
+  });
+
+  it('is complete once every booth is played', () => {
+    const board = createScoreBoard(memoryStorage());
+    for (const { id } of games) board.record(id, 10);
+    const progress = progressFor(passportFor(games, board.best));
+    expect(progress).toMatchObject({ played: 4, remaining: 0, total: 4, complete: true });
+    expect(progress.next).toBeUndefined();
   });
 });

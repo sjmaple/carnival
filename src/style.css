@@ -285,6 +285,10 @@ kbd {
   font-size: 18px;
 }
 
+.passport-next {
+  margin: 8px 0 0;
+}
+
 .milestones,
 .stamps {
   display: grid;
