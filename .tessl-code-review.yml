@@ -9,3 +9,14 @@ lenses:
     globs:
       - 'src/**/*.ts'
       - '!src/**/*.test.ts'
+  - ref: ./review-lenses/carnival-game-lifecycle/SKILL.md
+    globs:
+      - 'src/main.ts'
+      - 'src/games/**/game.ts'
+      - 'src/midway/midway.ts'
+  - ref: ./review-lenses/carnival-booth-registration/SKILL.md
+    globs:
+      - 'src/main.ts'
+      - 'src/games/index.ts'
+      - 'src/games/**/game.ts'
+      - 'src/carnival/registry.ts'

@@ -1,0 +1,14 @@
+{
+  "name": "New Carnival branching earns its keep",
+  "instruction": "Judge only added or materially changed branches. Fail only if you can identify a simpler equivalent structure with the same behavior, such as replacing a repeated settled check, a constant-only mapping, or a nested special case with a guard clause. Pass necessary input handling, game-state transitions, validation and exhaustive dispatch. Do not use line counts, branch counts, or unchanged branches as evidence. Name the changed lines and an equivalent simplification.",
+  "relevant_when": "The production TypeScript diff introduces or changes a decision branch. Return N/A for pure moves, reformatting, deletions, or diffs without a changed decision.",
+  "context": "Keep the logic of small Carnival games easy to follow without flattening legitimate state transitions or incidental rendering branches.",
+  "scope": "diff",
+  "scope_reason": "This should surface avoidable complexity introduced by the PR, not existing complexity elsewhere.",
+  "checklist": [
+    {
+      "name": "no-redundant-added-decision",
+      "rule": "No changed branch admits a clearly simpler equivalent without changing behavior; necessary branches pass."
+    }
+  ]
+}
