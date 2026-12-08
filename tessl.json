@@ -34,12 +34,14 @@
   },
   "actions": {
     "triage-linear": {
+      "tags": ["ticket-to-pr"],
       "skill": "file:tessl-factory#triage-linear",
       "environment": "carnival-factory",
       "agent": "claude",
       "model": "claude-sonnet-5-5"
     },
     "implement-small": {
+      "tags": ["ticket-to-pr"],
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
@@ -47,6 +49,7 @@
       "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
     },
     "implement-medium": {
+      "tags": ["ticket-to-pr"],
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
@@ -54,6 +57,7 @@
       "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
     },
     "implement-large": {
+      "tags": ["ticket-to-pr"],
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
@@ -62,6 +66,7 @@
       "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
     },
     "learn-from-score-reviews": {
+      "tags": ["review-feedback"],
       "description": "Identify repeated, verified implementation mistakes in recent reviews and propose a shared context improvement.",
       "skill": "file:tessl-factory#learn-from-score-reviews",
       "environment": "carnival-factory",
@@ -78,6 +83,7 @@
       }
     },
     "mine-recurring-review-findings": {
+      "tags": ["review-feedback"],
       "skill": "file:tessl-factory#mine-recurring-review-findings",
       "agent": "claude",
       "model": "claude-sonnet-5-5",
@@ -92,6 +98,7 @@
       }
     },
     "propose-context-from-finding": {
+      "tags": ["review-feedback"],
       "skill": "file:tessl-factory#propose-context-from-finding",
       "environment": "carnival-factory",
       "agent": "claude",
@@ -102,6 +109,7 @@
       }
     },
     "replay-carnival-review-findings": {
+      "tags": ["demo"],
       "skill": "file:tessl-factory#mine-recurring-review-findings",
       "agent": "claude",
       "model": "claude-sonnet-5-5",
