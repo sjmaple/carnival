@@ -116,6 +116,25 @@
       },
       "description": "Manually replay the reviewed Carnival demo without changing the Sunday schedule.",
       "instructions": "Authorized one-time Carnival demo replay. Set replay marker carnival-review-replay-20261204. Use only sjmaple/carnival PRs #20, #21 and #22 as review evidence. Each of these three PRs must independently verify the same mistake; if any is missing or not verified, publish nothing. Never reuse another replay marker."
+    },
+    "learn-from-human-review": {
+      "description": "Manually turn the same marked human feedback on three Carnival PRs into one draft advisory verifier.",
+      "skill": "file:tessl-factory#learn-from-human-review",
+      "environment": "carnival-factory",
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "timeout": "20m",
+      "tags": [
+        "review-feedback"
+      ],
+      "concurrency": {
+        "keys": [
+          {
+            "key": "carnival-human-review-learning",
+            "limit": 1
+          }
+        ]
+      }
     }
   },
   "triggers": {
