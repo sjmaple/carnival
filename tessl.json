@@ -118,7 +118,7 @@
       "instructions": "Authorized one-time Carnival demo replay. Set replay marker carnival-review-replay-20261204. Use only sjmaple/carnival PRs #20, #21 and #22 as review evidence. Each of these three PRs must independently verify the same mistake; if any is missing or not verified, publish nothing. Never reuse another replay marker."
     },
     "learn-from-human-review": {
-      "description": "Manually turn the same marked human feedback on three Carnival PRs into one draft advisory verifier.",
+      "description": "Draft one detection guard and implementation guidance for a recurring human-reported issue that Code Review missed.",
       "skill": "file:tessl-factory#learn-from-human-review",
       "environment": "carnival-factory",
       "agent": "claude",
