@@ -6,6 +6,7 @@ import {
   SPAWN_INTERVAL,
   createState,
   pop,
+  restart,
   spawn,
   step,
   type Balloon,
@@ -85,5 +86,17 @@ describe('balloon pop', () => {
     expect(state.balloons[0].y).toBeLessThan(start);
     step(state, 20, () => 0.5);
     expect(state.balloons.every((b) => b.y > -b.radius)).toBe(true);
+  });
+
+  it('restarts with a fresh round only from the game over screen', () => {
+    const state = createState();
+    state.score = 30;
+    expect(restart(state)).toBe(state);
+
+    step(state, ROUND_SECONDS, noRandom);
+    expect(state.phase).toBe('over');
+    const next = restart(state);
+    expect(next).not.toBe(state);
+    expect(next).toEqual(createState());
   });
 });

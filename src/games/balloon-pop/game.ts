@@ -79,6 +79,11 @@ export function step(state: BalloonPopState, dt: number, random: () => number = 
   if (state.timeLeft === 0) state.phase = 'over';
 }
 
+/** Starts a fresh round from the game over screen; during a round the state is returned unchanged. */
+export function restart(state: BalloonPopState): BalloonPopState {
+  return state.phase === 'over' ? createState() : state;
+}
+
 function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
   const { colors } = theme;
 
@@ -122,7 +127,7 @@ function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
     ctx.fillText(`Time's up! You scored ${state.score}`, WIDTH / 2, HEIGHT / 2);
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText('Click or press Enter to play again', WIDTH / 2, HEIGHT / 2 + 40);
   }
 }
 
@@ -142,7 +147,7 @@ export const balloonPop: CarnivalGame = {
 
     const onDown = (event: PointerEvent) => {
       if (state.phase === 'over') {
-        state = createState();
+        state = restart(state);
         scoreRecorded = false;
         return;
       }
@@ -153,7 +158,14 @@ export const balloonPop: CarnivalGame = {
         ((event.clientY - rect.top) / rect.height) * HEIGHT,
       );
     };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || state.phase !== 'over') return;
+      event.preventDefault();
+      state = restart(state);
+      scoreRecorded = false;
+    };
     canvas.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKeyDown);
 
     let frame = 0;
     let last = performance.now();
@@ -174,6 +186,7 @@ export const balloonPop: CarnivalGame = {
     return () => {
       cancelAnimationFrame(frame);
       canvas.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKeyDown);
     };
   },
 };
