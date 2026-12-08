@@ -153,6 +153,13 @@ export function throwBall(state: CoconutShyState): boolean {
   return true;
 }
 
+/** Starts the next round from the result screen. Returns false while a round is still on. */
+export function nextRound(state: CoconutShyState): boolean {
+  if (state.phase !== 'over') return false;
+  Object.assign(state, createState());
+  return true;
+}
+
 /** Applies a throw's outcome to the coconuts and the score. */
 export function applyOutcome(
   state: CoconutShyState,
@@ -337,7 +344,7 @@ function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
     );
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText('Click, or press Space or N, to play again', WIDTH / 2, HEIGHT / 2 + 40);
   }
 }
 
@@ -359,6 +366,9 @@ export const coconutShy: CarnivalGame = {
     const restart = () => {
       state = createState();
       scoreRecorded = false;
+    };
+    const nextRoundNow = () => {
+      if (nextRound(state)) scoreRecorded = false;
     };
     const press = () => {
       if (state.phase === 'over') restart();
@@ -383,7 +393,8 @@ export const coconutShy: CarnivalGame = {
       else if (event.key === 'ArrowRight') held.right = true;
       else if (event.key === ' ') {
         if (!event.repeat) press();
-      } else return;
+      } else if (event.key === 'n' || event.key === 'N') nextRoundNow();
+      else return;
       event.preventDefault();
     };
     const onKeyUp = (event: KeyboardEvent) => {

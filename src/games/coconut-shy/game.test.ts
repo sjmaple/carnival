@@ -6,6 +6,7 @@ import {
   COCONUT_RADIUS,
   POINTS,
   createState,
+  nextRound,
   nudgeAim,
   resolveThrow,
   setAim,
@@ -145,5 +146,18 @@ describe('coconut shy', () => {
     expect(throwBall(state)).toBe(true);
     expect(throwBall(state)).toBe(false);
     expect(state.balls).toBe(BALLS_PER_ROUND - 1);
+  });
+
+  it('starts the next round only from the result screen', () => {
+    const state = createState();
+    state.score = 300;
+    expect(nextRound(state)).toBe(false);
+    expect(state.score).toBe(300);
+
+    state.phase = 'over';
+    expect(nextRound(state)).toBe(true);
+    expect(state.phase).toBe('playing');
+    expect(state.score).toBe(0);
+    expect(state.balls).toBe(BALLS_PER_ROUND);
   });
 });

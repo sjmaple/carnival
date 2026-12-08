@@ -14,7 +14,7 @@ wooden balls.
   coconut's edge, only wobbles it. A ball between two coconuts misses.
 - You have 6 balls, and throw one at a time. The round ends when the balls run
   out or every coconut is down.
-- Click, or press Space, on the game over screen to play another round.
+- Click, or press Space or N, on the game over screen to play another round.
 
 ## Scoring
 
