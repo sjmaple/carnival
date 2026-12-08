@@ -13,7 +13,7 @@ bottle's neck to score. You have ten rings.
   Anything else is a miss. A bottle that already has a ring scores nothing more.
 - Throws stray a little, and the further away you aim, the more they stray.
 - The round ends when all 10 rings have landed.
-- Click, or press Space, on the game over screen to play another round.
+- Click, press Space, or press R on the game over screen to play another round.
 
 ## Scoring
 

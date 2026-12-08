@@ -278,13 +278,14 @@ export const ringToss: CarnivalGame = {
     let scoreRecorded = false;
     const held = { left: false, right: false, up: false, down: false };
 
+    const restartIfOver = () => {
+      if (state.phase !== 'over') return false;
+      state = createState();
+      scoreRecorded = false;
+      return true;
+    };
     const throwOrRestart = () => {
-      if (state.phase === 'over') {
-        state = createState();
-        scoreRecorded = false;
-      } else {
-        throwRing(state);
-      }
+      if (!restartIfOver()) throwRing(state);
     };
 
     const toAim = (event: PointerEvent) => {
@@ -312,6 +313,8 @@ export const ringToss: CarnivalGame = {
       if (direction) held[direction] = true;
       else if (event.key === ' ') {
         if (!event.repeat) throwOrRestart();
+      } else if (event.key.toLowerCase() === 'r' && !event.ctrlKey && !event.metaKey) {
+        restartIfOver();
       } else return;
       event.preventDefault();
     };
