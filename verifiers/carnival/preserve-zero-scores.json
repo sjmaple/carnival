@@ -1,0 +1,24 @@
+{
+  "name": "Completed zero scores are preserved",
+  "instruction": "Trace the changed numeric score through its source and use. Fail only when an added or changed branch, fallback or conversion treats a valid score of 0 as absent, fails to record a completed zero-score round, or leaves that completed round unstamped. Pass an explicit missing-value check, a nullish fallback that matches the source contract, and intentional positive-score prize thresholds. Cite the changed line and the observable effect.",
+  "relevant_when": "The diff changes reading, recording, displaying or using a completed game score or deriving a played stamp from one. Return N/A for unrelated changes.",
+  "context": "The shared score API uses undefined for an absent best score; a completed Carnival round can legitimately score zero. A prize threshold is a different contract from whether the round was played.",
+  "scope": "diff",
+  "scope_reason": "Only new regressions introduced by the change are in scope.",
+  "checklist": [
+    {
+      "name": "preserve-zero",
+      "rule": "A completed value of 0 remains distinct from missing data through the changed path."
+    }
+  ],
+  "references": [
+    {
+      "file": "src/carnival/scores.ts",
+      "note": "Shared score contract."
+    },
+    {
+      "file": "src/passport/passport.ts",
+      "note": "Derives played stamps from stored scores."
+    }
+  ]
+}

@@ -6,6 +6,32 @@
       "version": "0.13.1"
     }
   },
+  "verify": {
+    "groups": {
+      "carnival": {
+        "path": "verifiers/carnival/*.json",
+        "level": "warn",
+        "include": [
+          "src/**/*.ts"
+        ],
+        "exclude": [
+          "**/*.test.ts",
+          "**/*.spec.ts",
+          "**/*.d.ts"
+        ],
+        "verifiers": {
+          "preserve-zero-scores": {
+            "include": [
+              "src/main.ts",
+              "src/carnival/scores.ts",
+              "src/passport/**/*.ts",
+              "src/games/**/game.ts"
+            ]
+          }
+        }
+      }
+    }
+  },
   "actions": {
     "triage-linear": {
       "skill": "file:tessl-factory#triage-linear",
