@@ -24,12 +24,21 @@ export interface BalloonPopState {
   timeLeft: number;
   spawnTimer: number;
   phase: 'playing' | 'over';
+  /** True once the finished round's score has been saved. */
+  scoreSaved: boolean;
 }
 
 const COLOURS: Balloon['colour'][] = ['stripeA', 'accent', 'water'];
 
 export function createState(): BalloonPopState {
-  return { balloons: [], score: 0, timeLeft: ROUND_SECONDS, spawnTimer: 0, phase: 'playing' };
+  return {
+    balloons: [],
+    score: 0,
+    timeLeft: ROUND_SECONDS,
+    spawnTimer: 0,
+    phase: 'playing',
+    scoreSaved: false,
+  };
 }
 
 /** Adds a balloon below the booth floor. `random` returns a number in [0, 1). */
@@ -77,6 +86,17 @@ export function step(state: BalloonPopState, dt: number, random: () => number = 
   }
 
   if (state.timeLeft === 0) state.phase = 'over';
+}
+
+/**
+ * Saves a finished round's score through `save`, once. Returns true when it saved.
+ * An unfinished round is never saved.
+ */
+export function saveRoundScore(state: BalloonPopState, save: (score: number) => void): boolean {
+  if (state.phase !== 'over' || !state.score || state.scoreSaved) return false;
+  save(state.score);
+  state.scoreSaved = true;
+  return true;
 }
 
 function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
@@ -138,12 +158,10 @@ export const balloonPop: CarnivalGame = {
     canvas.height = HEIGHT;
 
     let state = createState();
-    let scoreRecorded = false;
 
     const onDown = (event: PointerEvent) => {
       if (state.phase === 'over') {
         state = createState();
-        scoreRecorded = false;
         return;
       }
       const rect = canvas.getBoundingClientRect();
@@ -162,10 +180,7 @@ export const balloonPop: CarnivalGame = {
       const dt = Math.min((time - last) / 1000, 0.05);
       last = time;
       step(state, dt);
-      if (state.phase === 'over' && !scoreRecorded) {
-        recordScore(balloonPop.id, state.score);
-        scoreRecorded = true;
-      }
+      saveRoundScore(state, (score) => recordScore(balloonPop.id, score));
       draw(ctx, state);
       frame = requestAnimationFrame(loop);
     };
