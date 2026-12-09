@@ -104,7 +104,7 @@
       ]
     },
     "learn-from-human-review": {
-      "description": "Draft one detection guard and implementation guidance for a verified human-reported issue that Code Review missed.",
+      "description": "Record a Finding for a verified human-reported issue that Code Review missed.",
       "skill": "file:tessl-factory#learn-from-human-review",
       "environment": "carnival-factory",
       "agent": "claude",
@@ -275,7 +275,7 @@
       "cron": "0 0 * * *",
       "timezone": "Europe/London",
       "action": "learn-from-human-review",
-      "description": "Nightly human review mining: propose a detection guard and implementation guidance."
+      "description": "Nightly human review mining: record an evidence-backed Finding."
     }
   }
 }
