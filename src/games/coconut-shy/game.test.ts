@@ -5,7 +5,9 @@ import {
   COCONUT_COUNT,
   COCONUT_RADIUS,
   POINTS,
+  breakdownLines,
   createState,
+  finishRound,
   nudgeAim,
   resolveThrow,
   setAim,
@@ -145,5 +147,28 @@ describe('coconut shy', () => {
     expect(throwBall(state)).toBe(true);
     expect(throwBall(state)).toBe(false);
     expect(state.balls).toBe(BALLS_PER_ROUND - 1);
+  });
+
+  it('breaks the round total down by scoring event', () => {
+    const state = createState();
+    throwAt(state, 0, ON_TARGET);
+    expect(state.breakdown.knock + state.breakdown.wobble).toBe(state.score);
+    for (const coconut of state.coconuts) {
+      if (!coconut.down) coconut.down = true;
+    }
+    state.balls = 2;
+    finishRound(state);
+    expect(state.breakdown.clearBonus).toBe(POINTS.clearBonus);
+    expect(state.breakdown.ballsLeft).toBe(POINTS.ballLeft * 2);
+    const lines = breakdownLines(state.breakdown);
+    expect(lines.reduce((sum, line) => sum + line.points, 0)).toBe(state.score);
+  });
+
+  it('reconciles the breakdown to the total for a round that runs out of balls', () => {
+    const state = createState();
+    for (let i = 0; i < BALLS_PER_ROUND; i++) throwAt(state, 0, ON_TARGET);
+    expect(state.phase).toBe('over');
+    const total = breakdownLines(state.breakdown).reduce((sum, line) => sum + line.points, 0);
+    expect(total).toBe(state.score);
   });
 });

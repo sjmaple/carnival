@@ -27,6 +27,14 @@ export const KNOCK_IMPULSE = 5;
 
 export const POINTS = { knock: 100, wobble: 10, clearBonus: 200, ballLeft: 50 } as const;
 
+/** Points earned so far in the round, by type of scoring event. */
+export interface ScoreBreakdown {
+  knock: number;
+  wobble: number;
+  clearBonus: number;
+  ballsLeft: number;
+}
+
 export interface Coconut {
   x: number;
   down: boolean;
@@ -60,6 +68,8 @@ export interface CoconutShyState {
   charging: boolean;
   balls: number;
   score: number;
+  /** Where `score` came from; always adds up to `score`. */
+  breakdown: ScoreBreakdown;
   /** What the last throw did, for the status line. */
   last: Outcome['kind'] | null;
   phase: 'playing' | 'over';
@@ -81,6 +91,7 @@ export function createState(): CoconutShyState {
     charging: false,
     balls: BALLS_PER_ROUND,
     score: 0,
+    breakdown: { knock: 0, wobble: 0, clearBonus: 0, ballsLeft: 0 },
     last: null,
     phase: 'playing',
   };
@@ -165,10 +176,12 @@ export function applyOutcome(
   if (outcome.kind === 'knock') {
     coconut.down = true;
     state.score += POINTS.knock;
+    state.breakdown.knock += POINTS.knock;
   } else {
     coconut.wobble = 0.15 + random() * 0.25;
     coconut.wobbleTime = 0;
     state.score += POINTS.wobble;
+    state.breakdown.wobble += POINTS.wobble;
   }
 }
 
@@ -176,10 +189,23 @@ export function applyOutcome(
 export function finishRound(state: CoconutShyState): void {
   if (state.phase === 'over') return;
   if (state.coconuts.every((c) => c.down)) {
-    state.score += POINTS.clearBonus + POINTS.ballLeft * state.balls;
+    const ballsLeft = POINTS.ballLeft * state.balls;
+    state.score += POINTS.clearBonus + ballsLeft;
+    state.breakdown.clearBonus += POINTS.clearBonus;
+    state.breakdown.ballsLeft += ballsLeft;
   }
   state.charging = false;
   state.phase = 'over';
+}
+
+/** The end screen's rows: each type of scoring event with the points it earned. */
+export function breakdownLines(breakdown: ScoreBreakdown): { label: string; points: number }[] {
+  return [
+    { label: 'Coconuts knocked off', points: breakdown.knock },
+    { label: 'Wobbles', points: breakdown.wobble },
+    { label: 'Clear bonus', points: breakdown.clearBonus },
+    { label: 'Balls left', points: breakdown.ballsLeft },
+  ];
 }
 
 /** Advances the game by `dt` seconds. */
@@ -337,7 +363,10 @@ function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
     );
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    breakdownLines(state.breakdown).forEach(({ label, points }, i) => {
+      ctx.fillText(`${label}: ${points}`, WIDTH / 2, HEIGHT / 2 + 34 + i * 26);
+    });
+    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 34 + 4 * 26 + 14);
   }
 }
 
