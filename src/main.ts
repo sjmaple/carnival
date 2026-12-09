@@ -1,9 +1,14 @@
 import './style.css';
-import { applyTheme, bestScore, type CarnivalGame } from './carnival';
+import { applyTheme, bestScore, topScores, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
-import { passportFor } from './passport/passport';
+import {
+  boothBreakdown,
+  breakdownEmptyText,
+  passportFor,
+  type BoothFilter,
+} from './passport/passport';
 
 applyTheme();
 
@@ -102,6 +107,16 @@ function renderPassport() {
       <ul class="milestones"></ul>
       <h2>Booths</h2>
       <ul class="stamps"></ul>
+      <details class="breakdown">
+        <summary>Booth breakdown</summary>
+        <fieldset class="breakdown-filter">
+          <legend>Show</legend>
+          <label><input type="radio" name="breakdown-filter" value="played" /> Played booths</label>
+          <label><input type="radio" name="breakdown-filter" value="all" checked /> All booths</label>
+        </fieldset>
+        <ul class="breakdown-rows"></ul>
+        <p class="breakdown-empty" hidden></p>
+      </details>
     </section>`;
 
   const total = passport.stamps.length;
@@ -131,6 +146,31 @@ function renderPassport() {
     item.querySelector<HTMLAnchorElement>('.play')!.href = `#/play/${stamp.game.id}`;
     stamps.append(item);
   }
+
+  const rows = app.querySelector('.breakdown-rows')!;
+  const empty = app.querySelector<HTMLElement>('.breakdown-empty')!;
+  const savedCount = (gameId: string) => topScores(gameId, Infinity).length;
+  const showBreakdown = (filter: BoothFilter) => {
+    const breakdown = boothBreakdown(registry.all(), bestScore, savedCount, filter);
+    rows.replaceChildren();
+    for (const row of breakdown) {
+      const item = document.createElement('li');
+      item.classList.toggle('played', row.best !== undefined);
+      item.innerHTML = `<span class="name"></span> <span class="best"></span> <span class="saved"></span>`;
+      item.querySelector('.name')!.textContent = row.game.name;
+      item.querySelector('.best')!.textContent =
+        row.best === undefined ? 'No scores yet' : `Best: ${row.best}`;
+      item.querySelector('.saved')!.textContent =
+        `${row.saved} ${row.saved === 1 ? 'score' : 'scores'} saved`;
+      rows.append(item);
+    }
+    empty.hidden = breakdown.length > 0;
+    empty.textContent = breakdown.length > 0 ? '' : breakdownEmptyText(filter);
+  };
+  app.querySelector('.breakdown-filter')!.addEventListener('change', (event) => {
+    showBreakdown((event.target as HTMLInputElement).value as BoothFilter);
+  });
+  showBreakdown('all');
 }
 
 function route() {
