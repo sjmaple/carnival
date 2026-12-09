@@ -1,9 +1,10 @@
 import './style.css';
-import { applyTheme, bestScore, type CarnivalGame } from './carnival';
+import { applyTheme, bestScore, topScores, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
 import { passportFor } from './passport/passport';
+import { copyRecap, recapFor, recapText } from './passport/recap';
 
 applyTheme();
 
@@ -98,6 +99,7 @@ function renderPassport() {
         <h1>Carnival Passport</h1>
       </div>
       <p class="passport-summary"></p>
+      <a class="recap-link" href="#/passport/recap">Your visit recap</a>
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
       <h2>Booths</h2>
@@ -133,6 +135,55 @@ function renderPassport() {
   }
 }
 
+function renderRecap() {
+  document.body.dataset.view = 'passport';
+  const recap = recapFor(registry.all(), (gameId) => topScores(gameId, Infinity));
+  const text = recapText(recap);
+  app.innerHTML = `
+    <section class="passport recap">
+      <div class="game-header">
+        <a href="#/passport">← Back to your passport</a>
+        <h1>Your visit recap</h1>
+      </div>
+      <p class="passport-summary"></p>
+      <h2>Booths</h2>
+      <ul class="stamps"></ul>
+      <h2>Share it</h2>
+      <pre class="recap-text"></pre>
+      <button type="button" class="play copy-recap">Copy recap</button>
+      <p class="copy-status" aria-live="polite"></p>
+    </section>`;
+
+  const total = recap.booths.length;
+  app.querySelector('.passport-summary')!.textContent =
+    `You've played ${recap.playedCount} of ${total} ${total === 1 ? 'booth' : 'booths'} ` +
+    `and completed ${recap.roundCount} ${recap.roundCount === 1 ? 'round' : 'rounds'}.`;
+
+  const booths = app.querySelector('.stamps')!;
+  for (const booth of recap.booths) {
+    const item = document.createElement('li');
+    item.classList.toggle('played', booth.rounds > 0);
+    item.innerHTML = `<span class="name"></span> <span class="status"></span> <span class="best"></span>`;
+    item.querySelector('.name')!.textContent = booth.game.name;
+    item.querySelector('.status')!.textContent =
+      booth.rounds === 0
+        ? 'Not played'
+        : `${booth.rounds} ${booth.rounds === 1 ? 'round' : 'rounds'}`;
+    item.querySelector('.best')!.textContent =
+      booth.best === undefined ? '' : `Best: ${booth.best}`;
+    booths.append(item);
+  }
+
+  app.querySelector('.recap-text')!.textContent = text;
+  const status = app.querySelector('.copy-status')!;
+  app.querySelector('.copy-recap')!.addEventListener('click', async () => {
+    const copied = await copyRecap(text, navigator.clipboard);
+    status.textContent = copied
+      ? 'Copied. Paste it wherever you like.'
+      : "Couldn't copy. Select the text above and copy it yourself.";
+  });
+}
+
 function route() {
   stop?.();
   stop = undefined;
@@ -141,6 +192,7 @@ function route() {
   const game = match ? registry.get(match[1]) : undefined;
   if (game) renderGame(game);
   else if (location.hash === '#/passport') renderPassport();
+  else if (location.hash === '#/passport/recap') renderRecap();
   else renderMidway();
 }
 
