@@ -1,0 +1,20 @@
+{
+  "name": "Booth play routes come from one shared helper",
+  "instruction": "Inspect added or changed lines in production TypeScript that build a booth play route (a `#/play/<id>` string or template). Fail when the diff adds or keeps a new place that constructs the route separately, instead of calling or introducing the single shared booth-link helper used by the midway, Passport and any Next up link. Pass code that calls the shared helper, the one definition of that helper, route parsing in the router, and tests that assert the helper's output. Cite the changed line and the other callers that should share the helper.",
+  "relevant_when": "The production TypeScript diff adds or changes code that builds a `#/play/<id>` booth link. Return N/A for diffs that do not build booth routes.",
+  "context": "A repository owner set a project-wide convention (PR #66): one shared helper builds the `#/play/<id>` route so a route change cannot break just one entry point.",
+  "scope": "diff",
+  "scope_reason": "Existing duplicate construction sites on main are out of scope; only new or changed code is checked.",
+  "checklist": [
+    {
+      "name": "single-route-helper",
+      "rule": "Changed code builds booth play routes only through one shared helper; no new separate construction of `#/play/<id>`."
+    }
+  ],
+  "references": [
+    {
+      "file": "src/main.ts",
+      "note": "Midway guide, booth card and Passport links that build play routes."
+    }
+  ]
+}
