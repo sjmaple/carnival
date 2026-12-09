@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createScoreBoard, type CarnivalGame } from '../carnival';
-import { explorerTarget, passportFor } from './passport';
+import { explorerTarget, lastRoundFor, passportFor } from './passport';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -110,5 +110,41 @@ describe('carnival passport', () => {
     expect(explorerTarget(2)).toBe(2);
     expect(explorerTarget(3)).toBe(3);
     expect(explorerTarget(7)).toBe(3);
+  });
+});
+
+describe('last round', () => {
+  it('is omitted until a round is finished', () => {
+    const board = createScoreBoard(memoryStorage());
+    expect(lastRoundFor(games, board.top)).toBeUndefined();
+  });
+
+  it('shows the booth and score of the latest round, not the best', () => {
+    let clock = 0;
+    const board = createScoreBoard(memoryStorage(), () => ++clock);
+    board.record('water-cannon', 340);
+    board.record('coconut-shy', 50);
+    board.record('water-cannon', 120);
+    const last = lastRoundFor(games, board.top);
+    expect([last?.game.id, last?.score]).toEqual(['water-cannon', 120]);
+  });
+
+  it('reads scores stored before the line existed', () => {
+    const stored = JSON.stringify([
+      { gameId: 'ring-toss', score: 15, at: 3 },
+      { gameId: 'water-cannon', score: 340, at: 2 },
+    ]);
+    const board = createScoreBoard(memoryStorage({ 'tessl-carnival:scores': stored }));
+    const last = lastRoundFor(games, board.top);
+    expect([last?.game.id, last?.score]).toEqual(['ring-toss', 15]);
+  });
+
+  it('ignores rounds at booths that are no longer registered', () => {
+    let clock = 0;
+    const board = createScoreBoard(memoryStorage(), () => ++clock);
+    board.record('coconut-shy', 30);
+    board.record('retired-booth', 99);
+    const last = lastRoundFor(games, board.top);
+    expect([last?.game.id, last?.score]).toEqual(['coconut-shy', 30]);
   });
 });
