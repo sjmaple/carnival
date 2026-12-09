@@ -80,6 +80,10 @@ export function fire(state: WaterCannonState, aimX: number, aimY: number): boole
   return true;
 }
 
+export function replayPrompt(score: number): string {
+  return `Round score ${score}. Click to play again`;
+}
+
 /** Advances the game by `dt` seconds. */
 export function step(state: WaterCannonState, dt: number): void {
   for (const target of state.targets) {
@@ -195,7 +199,7 @@ function draw(
     ctx.fillText(`Tank empty! You scored ${state.score}`, WIDTH / 2, HEIGHT / 2);
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText(replayPrompt(state.score), WIDTH / 2, HEIGHT / 2 + 40);
   }
 }
 
