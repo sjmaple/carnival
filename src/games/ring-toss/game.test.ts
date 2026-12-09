@@ -12,6 +12,7 @@ import {
   landingSpot,
   nudgeAim,
   resolveThrow,
+  roundTally,
   setAim,
   step,
   throwRing,
@@ -106,6 +107,27 @@ describe('ring toss', () => {
     expect(state.phase).toBe('over');
     expect(state.score).toBe(5 * ROW_POINTS[0] + 5 * ROW_POINTS[1]);
     expect(throwRing(state, dead)).toBe(false);
+  });
+
+  it('tallies rings landed out of rings thrown, including a round with no hits', () => {
+    const state = createState();
+    for (let i = 0; i < RINGS_PER_ROUND; i++) {
+      setAim(state, 0, NEAR_LIMIT);
+      expect(throwRing(state, dead)).toBe(true);
+      step(state, FLIGHT_TIME);
+    }
+    expect(state.phase).toBe('over');
+    expect(state.score).toBe(0);
+    expect(roundTally(state)).toEqual({ thrown: RINGS_PER_ROUND, landed: 0 });
+  });
+
+  it('counts only rings that score a bottle as landed', () => {
+    const state = createState();
+    throwAtBottle(state, 0);
+    setAim(state, 0, NEAR_LIMIT);
+    throwRing(state, dead);
+    step(state, FLIGHT_TIME);
+    expect(roundTally(state)).toEqual({ thrown: 2, landed: 1 });
   });
 
   it('keeps the aim inside the stall', () => {

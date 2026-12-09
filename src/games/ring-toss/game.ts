@@ -129,6 +129,14 @@ export function applyOutcome(state: RingTossState, outcome: Outcome): void {
   state.score += outcome.points;
 }
 
+/** Rings thrown so far, and how many dropped over a bottle's neck and scored. */
+export function roundTally(state: RingTossState): { thrown: number; landed: number } {
+  return {
+    thrown: RINGS_PER_ROUND - state.rings,
+    landed: state.bottles.filter((bottle) => bottle.ringed).length,
+  };
+}
+
 /** Advances the game by `dt` seconds. */
 export function step(state: RingTossState, dt: number): void {
   if (state.ring) {
@@ -256,9 +264,11 @@ function draw(ctx: CanvasRenderingContext2D, state: RingTossState) {
     ctx.fillStyle = colors.accent;
     ctx.font = canvasFont('title', 'bold');
     ctx.fillText(`Out of rings! You scored ${state.score}`, WIDTH / 2, HEIGHT / 2);
+    const { thrown, landed } = roundTally(state);
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText(`Rings landed ${landed} out of ${thrown}`, WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 80);
   }
 }
 
