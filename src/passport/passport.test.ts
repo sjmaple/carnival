@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createScoreBoard, type CarnivalGame } from '../carnival';
-import { explorerTarget, passportFor } from './passport';
+import { explorerTarget, passportFor, progressFor } from './passport';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -110,5 +110,40 @@ describe('carnival passport', () => {
     expect(explorerTarget(2)).toBe(2);
     expect(explorerTarget(3)).toBe(3);
     expect(explorerTarget(7)).toBe(3);
+  });
+});
+
+describe('passport progress', () => {
+  const progress = (scores: Record<string, number>) =>
+    progressFor(passportFor(games, (id) => scores[id]));
+
+  it('starts empty, pointing at the first booth', () => {
+    const p = progress({});
+    expect([p.playedCount, p.remainingCount, p.next?.id, p.allDone]).toEqual([
+      0,
+      4,
+      'water-cannon',
+      false,
+    ]);
+  });
+
+  it('is partial, pointing at the first unplayed booth', () => {
+    const p = progress({ 'water-cannon': 10, 'ring-toss': 5 });
+    expect([p.playedCount, p.remainingCount, p.next?.id, p.allDone]).toEqual([
+      2,
+      2,
+      'coconut-shy',
+      false,
+    ]);
+  });
+
+  it('counts a recorded zero score as played', () => {
+    const p = progress({ 'water-cannon': 0 });
+    expect([p.playedCount, p.next?.id]).toEqual([1, 'coconut-shy']);
+  });
+
+  it('is all done when every booth is played', () => {
+    const p = progress({ 'water-cannon': 1, 'coconut-shy': 0, 'ring-toss': 2, 'candy-floss': 3 });
+    expect([p.remainingCount, p.next, p.allDone]).toEqual([0, undefined, true]);
   });
 });
