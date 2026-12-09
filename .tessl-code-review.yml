@@ -20,3 +20,7 @@ lenses:
       - 'src/games/index.ts'
       - 'src/games/**/game.ts'
       - 'src/carnival/registry.ts'
+  - ref: ./review-lenses/carnival-booth-route-helper/SKILL.md
+    globs:
+      - 'src/main.ts'
+      - 'src/midway/midway.ts'
