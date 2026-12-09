@@ -104,7 +104,7 @@
       ]
     },
     "learn-from-human-review": {
-      "description": "Draft one detection guard and implementation guidance for a recurring human-reported issue that Code Review missed.",
+      "description": "Draft one detection guard and implementation guidance for a verified human-reported issue that Code Review missed.",
       "skill": "file:tessl-factory#learn-from-human-review",
       "environment": "carnival-factory",
       "agent": "claude",
