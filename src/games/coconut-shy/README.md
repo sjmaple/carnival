@@ -15,6 +15,9 @@ wooden balls.
 - You have 6 balls, and throw one at a time. The round ends when the balls run
   out or every coconut is down.
 - Click, or press Space, on the game over screen to play another round.
+- Click the **Practice** button, or press P, to switch to a practice round. It
+  plays the same, but its score is never saved, so it can't touch your best.
+  Click **Back to normal** or press P again to return to a normal round.
 
 ## Scoring
 
@@ -28,10 +31,11 @@ wooden balls.
 A perfect round knocks off a coconut with each of the first five balls:
 500 + 200 + 50 = 750.
 
-Your final score is saved to the carnival's score board when the round ends.
+Your final score is saved to the carnival's score board when a normal round ends,
+even if it is 0. Practice rounds are never saved.
 
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `startCharge`, `throwBall`,
-  `resolveThrow`, `step`) and the `coconutShy` entry the midway registers.
+  `resolveThrow`, `step`, `reportRound`) and the `coconutShy` entry the midway registers.
 - `game.test.ts`: tests for the game logic.

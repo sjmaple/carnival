@@ -63,9 +63,13 @@ export interface CoconutShyState {
   /** What the last throw did, for the status line. */
   last: Outcome['kind'] | null;
   phase: 'playing' | 'over';
+  /** A practice round never records a score. */
+  practice: boolean;
+  /** Whether this round's score has been reported. */
+  recorded: boolean;
 }
 
-export function createState(): CoconutShyState {
+export function createState(practice = false): CoconutShyState {
   const coconuts = Array.from({ length: COCONUT_COUNT }, (_, i) => ({
     x: (i - (COCONUT_COUNT - 1) / 2) * COCONUT_SPACING,
     down: false,
@@ -83,7 +87,23 @@ export function createState(): CoconutShyState {
     score: 0,
     last: null,
     phase: 'playing',
+    practice,
+    recorded: false,
   };
+}
+
+/**
+ * Reports the score once, when a normal round has ended. Practice rounds and
+ * rounds still in play report nothing. A score of zero is still recorded.
+ */
+export function reportRound(
+  state: CoconutShyState,
+  record: (score: number) => void = (score) => recordScore('coconut-shy', score),
+): boolean {
+  if (state.practice || state.phase !== 'over' || state.recorded) return false;
+  record(state.score);
+  state.recorded = true;
+  return true;
 }
 
 export function setAim(state: CoconutShyState, x: number): void {
@@ -231,6 +251,14 @@ const OUTCOME_TEXT: Record<Outcome['kind'], string> = {
   knock: 'Knocked off! +100',
 };
 
+/** The Practice / Normal switch, in canvas pixels. */
+export const PRACTICE_BUTTON = { x: WIDTH - 150, y: 50, width: 134, height: 30 } as const;
+
+export function isOnPracticeButton(x: number, y: number): boolean {
+  const b = PRACTICE_BUTTON;
+  return x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height;
+}
+
 function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
   const { colors } = theme;
 
@@ -304,6 +332,20 @@ function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
     ctx.fill();
   }
 
+  // The practice switch, and a banner while practising.
+  const b = PRACTICE_BUTTON;
+  ctx.fillStyle = state.practice ? colors.accent : colors.surface;
+  ctx.fillRect(b.x, b.y, b.width, b.height);
+  ctx.fillStyle = state.practice ? colors.background : colors.text;
+  ctx.font = canvasFont('small', 'bold');
+  ctx.textAlign = 'center';
+  ctx.fillText(state.practice ? 'Back to normal (P)' : 'Practice (P)', b.x + b.width / 2, b.y + 20);
+  if (state.practice) {
+    ctx.fillStyle = colors.accent;
+    ctx.textAlign = 'left';
+    ctx.fillText('PRACTICE: scores are not saved', 16, 62);
+  }
+
   // Power meter.
   ctx.fillStyle = colors.surface;
   ctx.fillRect(WIDTH / 2 - 100, HEIGHT - 58, 200, 14);
@@ -337,7 +379,13 @@ function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
     );
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    ctx.fillText(
+      state.practice
+        ? 'Practice only, score not saved. Click or press Space to practise again'
+        : 'Click or press Space to play again',
+      WIDTH / 2,
+      HEIGHT / 2 + 40,
+    );
   }
 }
 
@@ -353,12 +401,10 @@ export const coconutShy: CarnivalGame = {
     canvas.height = HEIGHT;
 
     let state = createState();
-    let scoreRecorded = false;
     const held = { left: false, right: false };
 
-    const restart = () => {
-      state = createState();
-      scoreRecorded = false;
+    const restart = (practice = state.practice) => {
+      state = createState(practice);
     };
     const press = () => {
       if (state.phase === 'over') restart();
@@ -372,8 +418,19 @@ export const coconutShy: CarnivalGame = {
       const rect = canvas.getBoundingClientRect();
       setAim(state, aimForCanvasX(((event.clientX - rect.left) / rect.width) * WIDTH));
     };
+    const onPracticeButton = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      return isOnPracticeButton(
+        ((event.clientX - rect.left) / rect.width) * WIDTH,
+        ((event.clientY - rect.top) / rect.height) * HEIGHT,
+      );
+    };
     const onMove = (event: PointerEvent) => toAim(event);
     const onDown = (event: PointerEvent) => {
+      if (onPracticeButton(event)) {
+        restart(!state.practice);
+        return;
+      }
       toAim(event);
       press();
     };
@@ -383,6 +440,8 @@ export const coconutShy: CarnivalGame = {
       else if (event.key === 'ArrowRight') held.right = true;
       else if (event.key === ' ') {
         if (!event.repeat) press();
+      } else if (event.key === 'p' || event.key === 'P') {
+        if (!event.repeat) restart(!state.practice);
       } else return;
       event.preventDefault();
     };
@@ -406,10 +465,7 @@ export const coconutShy: CarnivalGame = {
       if (held.left) nudgeAim(state, -1, dt);
       if (held.right) nudgeAim(state, 1, dt);
       step(state, dt);
-      if (state.phase === 'over' && !scoreRecorded) {
-        recordScore(coconutShy.id, state.score);
-        scoreRecorded = true;
-      }
+      reportRound(state);
       draw(ctx, state);
       frame = requestAnimationFrame(loop);
     };

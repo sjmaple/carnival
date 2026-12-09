@@ -7,6 +7,7 @@ import {
   POINTS,
   createState,
   nudgeAim,
+  reportRound,
   resolveThrow,
   setAim,
   startCharge,
@@ -145,5 +146,49 @@ describe('coconut shy', () => {
     expect(throwBall(state)).toBe(true);
     expect(throwBall(state)).toBe(false);
     expect(state.balls).toBe(BALLS_PER_ROUND - 1);
+  });
+
+  describe('practice round', () => {
+    const finish = (state: CoconutShyState) => {
+      state.balls = 0;
+      step(state, 0.01, fixed);
+      expect(state.phase).toBe('over');
+    };
+
+    it('starts as a normal round unless asked', () => {
+      expect(createState().practice).toBe(false);
+      expect(createState(true).practice).toBe(true);
+    });
+
+    it('never records a score, even a high one', () => {
+      const state = createState(true);
+      throwAt(state, 0, ON_TARGET);
+      expect(state.score).toBeGreaterThan(0);
+      finish(state);
+      const recorded: number[] = [];
+      expect(reportRound(state, (s) => recorded.push(s))).toBe(false);
+      expect(recorded).toEqual([]);
+    });
+
+    it('records a normal round once, including a score of zero', () => {
+      const state = createState();
+      const recorded: number[] = [];
+      expect(reportRound(state, (s) => recorded.push(s))).toBe(false);
+      finish(state);
+      expect(state.score).toBe(0);
+      expect(reportRound(state, (s) => recorded.push(s))).toBe(true);
+      expect(reportRound(state, (s) => recorded.push(s))).toBe(false);
+      expect(recorded).toEqual([0]);
+    });
+
+    it('records a normal round with points', () => {
+      const state = createState();
+      throwAt(state, 0, ON_TARGET);
+      finish(state);
+      const recorded: number[] = [];
+      reportRound(state, (s) => recorded.push(s));
+      expect(recorded).toEqual([state.score]);
+      expect(state.score).toBeGreaterThan(0);
+    });
   });
 });
