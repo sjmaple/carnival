@@ -112,3 +112,57 @@ describe('carnival passport', () => {
     expect(explorerTarget(7)).toBe(3);
   });
 });
+
+describe('passport overview', () => {
+  function groups(passport: ReturnType<typeof passportFor>) {
+    return {
+      notPlayed: passport.overview.notPlayed.map((s) => s.game.id),
+      played: passport.overview.played.map((s) => [s.game.id, s.best]),
+    };
+  }
+
+  it('lists every booth as not played on a fresh passport', () => {
+    const board = createScoreBoard(memoryStorage());
+    expect(groups(passportFor(games, board.best))).toEqual({
+      notPlayed: ['water-cannon', 'coconut-shy', 'ring-toss', 'candy-floss'],
+      played: [],
+    });
+  });
+
+  it('splits mixed progress into groups in registry order, with personal bests', () => {
+    const board = createScoreBoard(memoryStorage());
+    board.record('ring-toss', 15);
+    board.record('water-cannon', 120);
+    board.record('water-cannon', 340);
+    board.record('water-cannon', 200);
+    board.record('candy-floss', 0);
+    expect(groups(passportFor(games, board.best))).toEqual({
+      notPlayed: ['coconut-shy'],
+      played: [
+        ['water-cannon', 340],
+        ['ring-toss', 15],
+        ['candy-floss', 0],
+      ],
+    });
+  });
+
+  it('moves a booth to Played after returning from a round there', () => {
+    const storage = memoryStorage();
+    const board = createScoreBoard(storage);
+    board.record('coconut-shy', 30);
+    const before = passportFor(games, board.best);
+    expect(groups(before).notPlayed).toContain('ring-toss');
+
+    board.record('ring-toss', 25);
+    board.record('coconut-shy', 45);
+    const after = passportFor(games, createScoreBoard(storage).best);
+    expect(groups(after)).toEqual({
+      notPlayed: ['water-cannon', 'candy-floss'],
+      played: [
+        ['coconut-shy', 45],
+        ['ring-toss', 25],
+      ],
+    });
+    expect(groups(before).played).toEqual([['coconut-shy', 30]]);
+  });
+});

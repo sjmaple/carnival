@@ -341,3 +341,8 @@ kbd {
   margin-left: auto;
   padding: 6px 16px;
 }
+
+.stamps li.empty {
+  border-style: dashed;
+  color: var(--color-muted);
+}
