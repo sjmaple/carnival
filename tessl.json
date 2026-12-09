@@ -37,21 +37,30 @@
       "skill": "file:tessl-factory#triage-linear",
       "environment": "carnival-factory",
       "agent": "claude",
-      "model": "claude-sonnet-5-5"
+      "model": "claude-sonnet-5-5",
+      "tags": [
+        "Ticket to PR"
+      ]
     },
     "implement-small": {
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
       "model": "claude-haiku-5-5",
-      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
+      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow.",
+      "tags": [
+        "Ticket to PR"
+      ]
     },
     "implement-medium": {
       "skill": "tessl-labs/factory#implement-linear",
       "environment": "carnival-factory",
       "agent": "claude",
       "model": "claude-sonnet-5-5",
-      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
+      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow.",
+      "tags": [
+        "Ticket to PR"
+      ]
     },
     "implement-large": {
       "skill": "tessl-labs/factory#implement-linear",
@@ -59,7 +68,10 @@
       "agent": "claude",
       "model": "claude-opus-5-5",
       "timeout": "4h",
-      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow."
+      "instructions": "Before changing Carnival code, read and apply the repository-local implementation skill at tessl-factory/skills/carnival-implementation/SKILL.md. Keep its guidance subordinate to the Linear acceptance criteria and the shared implementation workflow.",
+      "tags": [
+        "Ticket to PR"
+      ]
     },
     "learn-from-score-reviews": {
       "description": "Identify repeated, verified implementation mistakes in recent reviews and propose a shared context improvement.",
@@ -75,7 +87,10 @@
             "limit": 1
           }
         ]
-      }
+      },
+      "tags": [
+        "Feedback Loops"
+      ]
     },
     "mine-recurring-review-findings": {
       "skill": "file:tessl-factory#mine-recurring-review-findings",
@@ -89,7 +104,10 @@
             "limit": 1
           }
         ]
-      }
+      },
+      "tags": [
+        "Feedback Loops"
+      ]
     },
     "propose-context-from-finding": {
       "skill": "file:tessl-factory#propose-context-from-finding",
@@ -99,7 +117,10 @@
       "timeout": "20m",
       "params": {
         "FINDING_ID": "string"
-      }
+      },
+      "tags": [
+        "Feedback Loops"
+      ]
     },
     "replay-carnival-review-findings": {
       "skill": "file:tessl-factory#mine-recurring-review-findings",
@@ -115,7 +136,10 @@
         ]
       },
       "description": "Manually replay the reviewed Carnival demo without changing the Sunday schedule.",
-      "instructions": "Authorized one-time Carnival demo replay. Set replay marker carnival-review-replay-20261204. Use only sjmaple/carnival PRs #20, #21 and #22 as review evidence. Each of these three PRs must independently verify the same mistake; if any is missing or not verified, publish nothing. Never reuse another replay marker."
+      "instructions": "Authorized one-time Carnival demo replay. Set replay marker carnival-review-replay-20261204. Use only sjmaple/carnival PRs #20, #21 and #22 as review evidence. Each of these three PRs must independently verify the same mistake; if any is missing or not verified, publish nothing. Never reuse another replay marker.",
+      "tags": [
+        "Demo"
+      ]
     },
     "learn-from-human-review": {
       "description": "Draft one detection guard and implementation guidance for a recurring human-reported issue that Code Review missed.",
@@ -125,7 +149,7 @@
       "model": "claude-sonnet-5-5",
       "timeout": "20m",
       "tags": [
-        "review-feedback"
+        "Feedback Loops"
       ],
       "concurrency": {
         "keys": [
