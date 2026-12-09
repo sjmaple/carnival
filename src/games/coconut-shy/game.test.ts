@@ -5,9 +5,11 @@ import {
   COCONUT_COUNT,
   COCONUT_RADIUS,
   POINTS,
+  compareWithBest,
   createState,
   nudgeAim,
   resolveThrow,
+  resultMessage,
   setAim,
   startCharge,
   step,
@@ -145,5 +147,27 @@ describe('coconut shy', () => {
     expect(throwBall(state)).toBe(true);
     expect(throwBall(state)).toBe(false);
     expect(state.balls).toBe(BALLS_PER_ROUND - 1);
+  });
+});
+
+describe('coconut shy personal best', () => {
+  it('treats the first round as setting the best', () => {
+    const result = compareWithBest(250, undefined);
+    expect(result).toMatchObject({ kind: 'first', best: 250, previousBest: undefined });
+    expect(resultMessage(result)).toBe('First round on the board!');
+  });
+
+  it('announces a new best when the round beats the previous one', () => {
+    const result = compareWithBest(400, 300);
+    expect(result).toMatchObject({ kind: 'new-best', best: 400, previousBest: 300 });
+    expect(resultMessage(result)).toBe('New personal best! Beat 300');
+  });
+
+  it('keeps the old best when the round does not beat it', () => {
+    for (const score of [200, 300]) {
+      const result = compareWithBest(score, 300);
+      expect(result).toMatchObject({ kind: 'no-improvement', best: 300 });
+    }
+    expect(resultMessage(compareWithBest(200, 300))).toBe('100 short of your best');
   });
 });

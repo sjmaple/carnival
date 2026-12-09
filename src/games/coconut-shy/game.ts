@@ -1,4 +1,4 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import { bestScore, canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -182,6 +182,29 @@ export function finishRound(state: CoconutShyState): void {
   state.phase = 'over';
 }
 
+export interface RoundResult {
+  score: number;
+  /** The best score before this round, or undefined on the first round. */
+  previousBest: number | undefined;
+  /** The personal best after this round. */
+  best: number;
+  kind: 'first' | 'new-best' | 'no-improvement';
+}
+
+/** Compares a finished round with the personal best from before it. */
+export function compareWithBest(score: number, previousBest: number | undefined): RoundResult {
+  if (previousBest === undefined) return { score, previousBest, best: score, kind: 'first' };
+  if (score > previousBest) return { score, previousBest, best: score, kind: 'new-best' };
+  return { score, previousBest, best: previousBest, kind: 'no-improvement' };
+}
+
+/** The line shown under the score on the results screen. */
+export function resultMessage(result: RoundResult): string {
+  if (result.kind === 'first') return 'First round on the board!';
+  if (result.kind === 'new-best') return `New personal best! Beat ${result.previousBest}`;
+  return `${result.best - result.score} short of your best`;
+}
+
 /** Advances the game by `dt` seconds. */
 export function step(state: CoconutShyState, dt: number, random: () => number = Math.random): void {
   if (state.charging) state.power = Math.min(1, state.power + dt / CHARGE_TIME);
@@ -231,7 +254,7 @@ const OUTCOME_TEXT: Record<Outcome['kind'], string> = {
   knock: 'Knocked off! +100',
 };
 
-function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
+function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState, result: RoundResult | null) {
   const { colors } = theme;
 
   ctx.fillStyle = colors.background;
@@ -337,7 +360,13 @@ function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
     );
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
-    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 40);
+    if (result) {
+      ctx.fillText(`Personal best ${result.best}`, WIDTH / 2, HEIGHT / 2 + 40);
+      ctx.fillStyle = result.kind === 'no-improvement' ? colors.text : colors.accent;
+      ctx.fillText(resultMessage(result), WIDTH / 2, HEIGHT / 2 + 70);
+      ctx.fillStyle = colors.text;
+    }
+    ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + (result ? 110 : 40));
   }
 }
 
@@ -353,12 +382,12 @@ export const coconutShy: CarnivalGame = {
     canvas.height = HEIGHT;
 
     let state = createState();
-    let scoreRecorded = false;
+    let result: RoundResult | null = null;
     const held = { left: false, right: false };
 
     const restart = () => {
       state = createState();
-      scoreRecorded = false;
+      result = null;
     };
     const press = () => {
       if (state.phase === 'over') restart();
@@ -406,11 +435,12 @@ export const coconutShy: CarnivalGame = {
       if (held.left) nudgeAim(state, -1, dt);
       if (held.right) nudgeAim(state, 1, dt);
       step(state, dt);
-      if (state.phase === 'over' && !scoreRecorded) {
+      if (state.phase === 'over' && !result) {
+        const previousBest = bestScore(coconutShy.id);
         recordScore(coconutShy.id, state.score);
-        scoreRecorded = true;
+        result = compareWithBest(state.score, previousBest);
       }
-      draw(ctx, state);
+      draw(ctx, state, result);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
