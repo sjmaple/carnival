@@ -202,7 +202,8 @@ function draw(
 export const waterCannon: CarnivalGame = {
   id: 'water-cannon',
   name: 'Water Cannon',
-  description: 'Soak the targets before your tank runs dry. Faster targets score more.',
+  description:
+    'Your water is limited, so soak the targets before your tank runs dry. Faster targets score more.',
 
   start(canvas) {
     const ctx = canvas.getContext('2d');
