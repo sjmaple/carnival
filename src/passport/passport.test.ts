@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createScoreBoard, type CarnivalGame } from '../carnival';
-import { explorerTarget, passportFor } from './passport';
+import { boothBreakdown, breakdownEmptyText, explorerTarget, passportFor } from './passport';
 
 function memoryStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -110,5 +110,82 @@ describe('carnival passport', () => {
     expect(explorerTarget(2)).toBe(2);
     expect(explorerTarget(3)).toBe(3);
     expect(explorerTarget(7)).toBe(3);
+  });
+});
+
+describe('passport booth breakdown', () => {
+  const savedCount = (board: ReturnType<typeof createScoreBoard>) => (gameId: string) =>
+    board.top(gameId, Infinity).length;
+
+  function rows(board: ReturnType<typeof createScoreBoard>, filter: 'played' | 'all') {
+    return boothBreakdown(games, board.best, savedCount(board), filter).map((row) => [
+      row.game.id,
+      row.best,
+      row.saved,
+    ]);
+  }
+
+  it('lists every registered booth in registry order with its best and saved scores', () => {
+    const board = createScoreBoard(memoryStorage());
+    board.record('ring-toss', 15);
+    board.record('water-cannon', 120);
+    board.record('water-cannon', 340);
+    board.record('water-cannon', 80);
+    expect(rows(board, 'all')).toEqual([
+      ['water-cannon', 340, 3],
+      ['coconut-shy', undefined, 0],
+      ['ring-toss', 15, 1],
+      ['candy-floss', undefined, 0],
+    ]);
+  });
+
+  it('keeps only played booths, still in registry order, when filtered', () => {
+    const board = createScoreBoard(memoryStorage());
+    board.record('candy-floss', 7);
+    board.record('coconut-shy', 0);
+    expect(rows(board, 'played')).toEqual([
+      ['coconut-shy', 0, 1],
+      ['candy-floss', 7, 1],
+    ]);
+  });
+
+  it('has no played booths in a fresh browser, and a friendly message for that', () => {
+    const board = createScoreBoard(memoryStorage());
+    expect(rows(board, 'played')).toEqual([]);
+    expect(rows(board, 'all')).toHaveLength(games.length);
+    expect(breakdownEmptyText('played')).toMatch(/finished a round/);
+    expect(breakdownEmptyText('all')).toMatch(/No booths/);
+  });
+
+  it('lists nothing when no booths are registered', () => {
+    const board = createScoreBoard(memoryStorage());
+    board.record('water-cannon', 10);
+    expect(boothBreakdown([], board.best, savedCount(board), 'all')).toEqual([]);
+  });
+
+  it('ignores scores from games that are no longer registered', () => {
+    const board = createScoreBoard(memoryStorage());
+    board.record('retired-booth', 99);
+    expect(rows(board, 'played')).toEqual([]);
+  });
+
+  it('loads the same breakdown after a refresh, without rewriting storage', () => {
+    const storage = memoryStorage();
+    createScoreBoard(storage).record('water-cannon', 10);
+    createScoreBoard(storage).record('water-cannon', 30);
+    createScoreBoard(storage).record('ring-toss', 5);
+    const stored = storage.data.get('tessl-carnival:scores');
+
+    expect(rows(createScoreBoard(storage), 'played')).toEqual([
+      ['water-cannon', 30, 2],
+      ['ring-toss', 5, 1],
+    ]);
+    expect(storage.data.get('tessl-carnival:scores')).toBe(stored);
+  });
+
+  it('counts only the scores the score board keeps', () => {
+    const board = createScoreBoard(memoryStorage());
+    for (let score = 1; score <= 60; score++) board.record('water-cannon', score);
+    expect(rows(board, 'played')).toEqual([['water-cannon', 60, 50]]);
   });
 });

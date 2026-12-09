@@ -341,3 +341,63 @@ kbd {
   margin-left: auto;
   padding: 6px 16px;
 }
+
+.breakdown {
+  margin-top: 24px;
+}
+
+.breakdown summary {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.breakdown-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+.breakdown-filter legend {
+  float: left;
+  margin-right: 8px;
+  color: var(--color-muted);
+}
+
+.breakdown-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breakdown-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.breakdown-rows li.played {
+  border-color: var(--color-accent);
+}
+
+.breakdown-rows .name {
+  font-weight: bold;
+}
+
+.breakdown-rows .best,
+.breakdown-rows .saved,
+.breakdown-empty {
+  color: var(--color-muted);
+}
