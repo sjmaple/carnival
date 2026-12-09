@@ -21,8 +21,15 @@ export interface Milestone {
   earned: boolean;
 }
 
+/** The passport's booths split by progress, each group in registry order. */
+export interface PassportOverview {
+  notPlayed: PassportStamp[];
+  played: PassportStamp[];
+}
+
 export interface Passport {
   stamps: PassportStamp[];
+  overview: PassportOverview;
   milestones: Milestone[];
   /** How many distinct booths the player has completed a round in. */
   playedCount: number;
@@ -33,6 +40,14 @@ export const EXPLORER_BOOTHS = 3;
 
 export function explorerTarget(boothCount: number): number {
   return Math.min(EXPLORER_BOOTHS, boothCount);
+}
+
+/** Groups stamps into Not played and Played, keeping their order within each group. */
+export function overviewFor(stamps: readonly PassportStamp[]): PassportOverview {
+  return {
+    notPlayed: stamps.filter((stamp) => !stamp.played),
+    played: stamps.filter((stamp) => stamp.played),
+  };
 }
 
 /** Builds the passport for every registered game from each game's best score. */
@@ -49,6 +64,7 @@ export function passportFor(
 
   return {
     stamps,
+    overview: overviewFor(stamps),
     playedCount,
     milestones: [
       {

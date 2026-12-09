@@ -3,7 +3,7 @@ import { applyTheme, bestScore, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
-import { passportFor } from './passport/passport';
+import { passportFor, type PassportStamp } from './passport/passport';
 
 applyTheme();
 
@@ -100,8 +100,10 @@ function renderPassport() {
       <p class="passport-summary"></p>
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
-      <h2>Booths</h2>
-      <ul class="stamps"></ul>
+      <h2>Not played</h2>
+      <ul class="stamps not-played"></ul>
+      <h2>Played</h2>
+      <ul class="stamps played"></ul>
     </section>`;
 
   const total = passport.stamps.length;
@@ -119,17 +121,37 @@ function renderPassport() {
     milestones.append(item);
   }
 
-  const stamps = app.querySelector('.stamps')!;
-  for (const stamp of passport.stamps) {
+  renderStamps(
+    app.querySelector('.stamps.not-played')!,
+    passport.overview.notPlayed,
+    total === 0 ? 'No booths are open yet.' : "You've played every booth.",
+  );
+  renderStamps(
+    app.querySelector('.stamps.played')!,
+    passport.overview.played,
+    'Finish a round at any booth and it shows up here.',
+  );
+}
+
+function renderStamps(list: Element, stamps: readonly PassportStamp[], emptyText: string) {
+  if (stamps.length === 0) {
+    const item = document.createElement('li');
+    item.className = 'empty';
+    item.textContent = emptyText;
+    list.append(item);
+    return;
+  }
+  for (const stamp of stamps) {
     const item = document.createElement('li');
     item.classList.toggle('played', stamp.played);
-    item.innerHTML = `<span class="name"></span> <span class="status"></span> <span class="best"></span> <a class="play">Play</a>`;
-    item.querySelector('.name')!.textContent = stamp.game.name;
-    item.querySelector('.status')!.textContent = stamp.played ? 'Played' : 'Not played';
+    item.innerHTML = `<a class="name"></a> <span class="best"></span> <a class="play">Play</a>`;
+    const name = item.querySelector<HTMLAnchorElement>('.name')!;
+    name.textContent = stamp.game.name;
+    name.href = `#/play/${stamp.game.id}`;
     item.querySelector('.best')!.textContent =
-      stamp.best === undefined ? '' : `Best: ${stamp.best}`;
+      stamp.best === undefined ? '' : `Personal best: ${stamp.best}`;
     item.querySelector<HTMLAnchorElement>('.play')!.href = `#/play/${stamp.game.id}`;
-    stamps.append(item);
+    list.append(item);
   }
 }
 
