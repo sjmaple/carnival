@@ -12,7 +12,7 @@ let stop: (() => void) | undefined;
 
 function bestText(game: CarnivalGame): string {
   const best = bestScore(game.id);
-  return best === undefined ? 'No scores yet' : `Best: ${best}`;
+  return best ? `Best: ${best}` : 'Play a round to set your best score';
 }
 
 function renderMidway() {
