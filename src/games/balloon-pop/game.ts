@@ -8,6 +8,11 @@ export const SPAWN_INTERVAL = 0.6;
 export const MAX_BALLOONS = 8;
 const RADIUS = 30;
 const RISE_SPEED = 90;
+export const BURST_SECONDS = 0.4;
+export const REDUCED_BURST_SECONDS = 0.1;
+export const SHAKE_SECONDS = 0.25;
+export const SHAKE_PIXELS = 6;
+const BURST_RADIUS_GROWTH = 1.2;
 
 export interface Balloon {
   x: number;
@@ -24,6 +29,23 @@ export interface BalloonPopState {
   timeLeft: number;
   spawnTimer: number;
   phase: 'playing' | 'over';
+}
+
+/** Decorative pop effects. They never feed back into the game state. */
+export interface Burst {
+  x: number;
+  y: number;
+  radius: number;
+  colour: Balloon['colour'];
+  /** Seconds left before the burst disappears. */
+  timeLeft: number;
+  /** Seconds the burst lasts in total. */
+  duration: number;
+}
+
+export interface Effects {
+  bursts: Burst[];
+  shakeLeft: number;
 }
 
 const COLOURS: Balloon['colour'][] = ['stripeA', 'accent', 'water'];
@@ -49,15 +71,57 @@ export function isHit(x: number, y: number, balloon: Balloon): boolean {
 
 /** Pops the topmost balloon under the click. Scores once per balloon; a miss scores nothing. */
 export function pop(state: BalloonPopState, x: number, y: number): boolean {
-  if (state.phase !== 'playing') return false;
+  return popBalloon(state, x, y) !== null;
+}
+
+/** Like `pop`, but returns the balloon that was popped, or null on a miss. */
+export function popBalloon(state: BalloonPopState, x: number, y: number): Balloon | null {
+  if (state.phase !== 'playing') return null;
   for (let i = state.balloons.length - 1; i >= 0; i--) {
     if (isHit(x, y, state.balloons[i])) {
-      state.balloons.splice(i, 1);
+      const [popped] = state.balloons.splice(i, 1);
       state.score += POINTS_PER_POP;
-      return true;
+      return popped;
     }
   }
-  return false;
+  return null;
+}
+
+export function createEffects(): Effects {
+  return { bursts: [], shakeLeft: 0 };
+}
+
+/** True when the browser asks for less motion. */
+export function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Starts the burst and shake for a popped balloon. Reduced motion shortens the burst and skips the shake. */
+export function addPopEffects(effects: Effects, balloon: Balloon, reducedMotion: boolean): void {
+  const duration = reducedMotion ? REDUCED_BURST_SECONDS : BURST_SECONDS;
+  effects.bursts.push({
+    x: balloon.x,
+    y: balloon.y,
+    radius: balloon.radius,
+    colour: balloon.colour,
+    timeLeft: duration,
+    duration,
+  });
+  effects.shakeLeft = reducedMotion ? 0 : SHAKE_SECONDS;
+}
+
+export function stepEffects(effects: Effects, dt: number): void {
+  for (const burst of effects.bursts) burst.timeLeft -= dt;
+  effects.bursts = effects.bursts.filter((b) => b.timeLeft > 0);
+  effects.shakeLeft = Math.max(0, effects.shakeLeft - dt);
+}
+
+/** How far to nudge the picture while the shake lasts. Always zero under reduced motion. */
+export function shakeOffset(effects: Effects, reducedMotion: boolean): { x: number; y: number } {
+  if (reducedMotion || effects.shakeLeft <= 0) return { x: 0, y: 0 };
+  const strength = (effects.shakeLeft / SHAKE_SECONDS) * SHAKE_PIXELS;
+  const phase = effects.shakeLeft * 80;
+  return { x: Math.sin(phase) * strength, y: Math.cos(phase * 1.3) * strength };
 }
 
 /** Advances the round by `dt` seconds. The round ends when the timer reaches zero. */
@@ -79,8 +143,16 @@ export function step(state: BalloonPopState, dt: number, random: () => number = 
   if (state.timeLeft === 0) state.phase = 'over';
 }
 
-function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
+function draw(
+  ctx: CanvasRenderingContext2D,
+  state: BalloonPopState,
+  effects: Effects,
+  reducedMotion: boolean,
+) {
   const { colors } = theme;
+  const shake = shakeOffset(effects, reducedMotion);
+  ctx.save();
+  ctx.translate(shake.x, shake.y);
 
   ctx.fillStyle = colors.background;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -104,6 +176,19 @@ function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
     ctx.stroke();
   }
 
+  for (const burst of effects.bursts) {
+    const progress = 1 - burst.timeLeft / burst.duration;
+    ctx.strokeStyle = colors[burst.colour];
+    ctx.lineWidth = 4;
+    ctx.globalAlpha = 1 - progress;
+    ctx.beginPath();
+    // Reduced motion keeps the ring still and just lets it fade quickly.
+    const growth = reducedMotion ? 0 : progress * BURST_RADIUS_GROWTH;
+    ctx.arc(burst.x, burst.y, burst.radius * (1 + growth), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
   ctx.fillStyle = colors.text;
   ctx.font = canvasFont('body', 'bold');
   ctx.textAlign = 'left';
@@ -124,6 +209,7 @@ function draw(ctx: CanvasRenderingContext2D, state: BalloonPopState) {
     ctx.font = canvasFont('body');
     ctx.fillText('Click to play again', WIDTH / 2, HEIGHT / 2 + 40);
   }
+  ctx.restore();
 }
 
 export const balloonPop: CarnivalGame = {
@@ -139,19 +225,29 @@ export const balloonPop: CarnivalGame = {
 
     let state = createState();
     let scoreRecorded = false;
+    let effects = createEffects();
+    const motionQuery =
+      typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let reducedMotion = prefersReducedMotion();
+    const onMotionChange = () => {
+      reducedMotion = prefersReducedMotion();
+    };
+    motionQuery?.addEventListener('change', onMotionChange);
 
     const onDown = (event: PointerEvent) => {
       if (state.phase === 'over') {
         state = createState();
         scoreRecorded = false;
+        effects = createEffects();
         return;
       }
       const rect = canvas.getBoundingClientRect();
-      pop(
+      const popped = popBalloon(
         state,
         ((event.clientX - rect.left) / rect.width) * WIDTH,
         ((event.clientY - rect.top) / rect.height) * HEIGHT,
       );
+      if (popped) addPopEffects(effects, popped, reducedMotion);
     };
     canvas.addEventListener('pointerdown', onDown);
 
@@ -162,11 +258,12 @@ export const balloonPop: CarnivalGame = {
       const dt = Math.min((time - last) / 1000, 0.05);
       last = time;
       step(state, dt);
+      stepEffects(effects, dt);
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(balloonPop.id, state.score);
         scoreRecorded = true;
       }
-      draw(ctx, state);
+      draw(ctx, state, effects, reducedMotion);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
@@ -174,6 +271,7 @@ export const balloonPop: CarnivalGame = {
     return () => {
       cancelAnimationFrame(frame);
       canvas.removeEventListener('pointerdown', onDown);
+      motionQuery?.removeEventListener('change', onMotionChange);
     };
   },
 };

@@ -3,9 +3,17 @@ import {
   MAX_BALLOONS,
   POINTS_PER_POP,
   ROUND_SECONDS,
+  REDUCED_BURST_SECONDS,
+  BURST_SECONDS,
+  SHAKE_PIXELS,
   SPAWN_INTERVAL,
+  addPopEffects,
+  createEffects,
   createState,
   pop,
+  popBalloon,
+  shakeOffset,
+  stepEffects,
   spawn,
   step,
   type Balloon,
@@ -85,5 +93,48 @@ describe('balloon pop', () => {
     expect(state.balloons[0].y).toBeLessThan(start);
     step(state, 20, () => 0.5);
     expect(state.balloons.every((b) => b.y > -b.radius)).toBe(true);
+  });
+});
+
+describe('balloon pop reduced motion', () => {
+  it('shakes and plays a full burst by default', () => {
+    const effects = createEffects();
+    addPopEffects(effects, balloon, false);
+    expect(effects.bursts[0].duration).toBe(BURST_SECONDS);
+    expect(effects.shakeLeft).toBeGreaterThan(0);
+    const { x, y } = shakeOffset(effects, false);
+    expect(Math.abs(x) + Math.abs(y)).toBeGreaterThan(0);
+    expect(Math.abs(x)).toBeLessThanOrEqual(SHAKE_PIXELS);
+  });
+
+  it('skips the shake and shortens the burst when reduced motion is on', () => {
+    const effects = createEffects();
+    addPopEffects(effects, balloon, true);
+    expect(effects.shakeLeft).toBe(0);
+    expect(shakeOffset(effects, true)).toEqual({ x: 0, y: 0 });
+    expect(effects.bursts[0].duration).toBe(REDUCED_BURST_SECONDS);
+    expect(REDUCED_BURST_SECONDS).toBeLessThan(BURST_SECONDS);
+  });
+
+  it('clears effects as time passes', () => {
+    const effects = createEffects();
+    addPopEffects(effects, balloon, false);
+    stepEffects(effects, BURST_SECONDS + 0.01);
+    expect(effects.bursts).toHaveLength(0);
+    expect(shakeOffset(effects, false)).toEqual({ x: 0, y: 0 });
+  });
+
+  it('scores and moves balloons the same with or without the preference', () => {
+    const run = (reduced: boolean) => {
+      const state = createState();
+      const effects = createEffects();
+      state.balloons = [{ ...balloon }];
+      const popped = popBalloon(state, 400, 250);
+      if (popped) addPopEffects(effects, popped, reduced);
+      step(state, 1, noRandom);
+      stepEffects(effects, 1);
+      return state;
+    };
+    expect(run(true)).toEqual(run(false));
   });
 });
