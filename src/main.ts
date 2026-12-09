@@ -4,6 +4,7 @@ import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
 import { passportFor } from './passport/passport';
+import { tourFor } from './passport/tour';
 
 applyTheme();
 
@@ -33,6 +34,7 @@ function renderMidway() {
       <nav class="midway-guide" aria-label="Booths">
         <h2>Booths</h2>
         <ul></ul>
+        <p class="tour-hint"></p>
         <a class="passport-link" href="#/passport">Your Carnival Passport</a>
       </nav>
       <div class="booth-card" aria-live="polite" hidden>
@@ -50,6 +52,18 @@ function renderMidway() {
     item.querySelector('.name')!.textContent = game.name;
     item.querySelector('.best')!.textContent = bestText(game);
     guide.append(item);
+  }
+
+  const tour = tourFor(registry.all(), bestScore);
+  const hint = app.querySelector<HTMLElement>('.tour-hint')!;
+  hint.hidden = tour.stops.length === 0;
+  if (tour.next) {
+    hint.innerHTML = `Tour stop ${tour.visitedCount + 1} of ${tour.stops.length}: <a></a>`;
+    const link = hint.querySelector('a')!;
+    link.href = `#/play/${tour.next.game.id}`;
+    link.textContent = tour.next.game.name;
+  } else {
+    hint.textContent = 'Carnival Tour complete!';
   }
 
   const card = app.querySelector<HTMLElement>('.booth-card')!;
@@ -91,6 +105,7 @@ function renderGame(game: CarnivalGame) {
 function renderPassport() {
   document.body.dataset.view = 'passport';
   const passport = passportFor(registry.all(), bestScore);
+  const tour = tourFor(registry.all(), bestScore);
   app.innerHTML = `
     <section class="passport">
       <div class="game-header">
@@ -98,6 +113,9 @@ function renderPassport() {
         <h1>Carnival Passport</h1>
       </div>
       <p class="passport-summary"></p>
+      <h2>Carnival Tour</h2>
+      <p class="tour-summary"></p>
+      <ol class="tour-stops"></ol>
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
       <h2>Booths</h2>
@@ -107,6 +125,32 @@ function renderPassport() {
   const total = passport.stamps.length;
   app.querySelector('.passport-summary')!.textContent =
     `You've played ${passport.playedCount} of ${total} ${total === 1 ? 'booth' : 'booths'}.`;
+
+  const tourSummary = app.querySelector('.tour-summary')!;
+  if (tour.next) {
+    tourSummary.innerHTML = `Finish a round at each stop, in order. <a class="next-stop"></a>`;
+    const next = tourSummary.querySelector<HTMLAnchorElement>('.next-stop')!;
+    next.href = `#/play/${tour.next.game.id}`;
+    next.textContent = `Next stop: ${tour.next.game.name}`;
+  } else {
+    tourSummary.textContent = tour.complete
+      ? `Tour complete! You've finished a round at all ${tour.stops.length} stops.`
+      : 'The tour opens when its booths do.';
+  }
+  const tourStops = app.querySelector('.tour-stops')!;
+  for (const stop of tour.stops) {
+    const item = document.createElement('li');
+    item.classList.toggle('played', stop.visited);
+    item.classList.toggle('next', stop === tour.next);
+    item.innerHTML = `<span class="name"></span> <span class="status"></span>`;
+    item.querySelector('.name')!.textContent = stop.game.name;
+    item.querySelector('.status')!.textContent = stop.visited
+      ? 'Visited'
+      : stop === tour.next
+        ? 'Next stop'
+        : 'Not yet';
+    tourStops.append(item);
+  }
 
   const milestones = app.querySelector('.milestones')!;
   for (const milestone of passport.milestones) {

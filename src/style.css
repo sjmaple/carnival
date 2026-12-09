@@ -272,6 +272,18 @@ kbd {
   color: var(--color-accent);
 }
 
+.midway-guide .tour-hint {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-muted);
+}
+
+.midway-guide .tour-hint a {
+  display: inline;
+  padding: 0;
+  color: var(--color-accent);
+}
+
 .passport h2 {
   margin: 24px 0 8px;
   color: var(--color-muted);
@@ -280,13 +292,15 @@ kbd {
   text-transform: uppercase;
 }
 
-.passport-summary {
+.passport-summary,
+.tour-summary {
   margin: 0;
   font-size: 18px;
 }
 
 .milestones,
-.stamps {
+.stamps,
+.tour-stops {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -295,7 +309,8 @@ kbd {
 }
 
 .milestones li,
-.stamps li {
+.stamps li,
+.tour-stops li {
   padding: 12px 16px;
   border: 2px solid var(--color-muted);
   border-radius: var(--radius);
@@ -303,24 +318,29 @@ kbd {
 }
 
 .milestones li.earned,
-.stamps li.played {
+.stamps li.played,
+.tour-stops li.played,
+.tour-stops li.next {
   border-color: var(--color-accent);
 }
 
 .milestones .name,
-.stamps .name {
+.stamps .name,
+.tour-stops .name {
   font-weight: bold;
 }
 
 .milestones .status,
 .stamps .status,
+.tour-stops .status,
 .stamps .best {
   margin-left: 8px;
   color: var(--color-muted);
 }
 
 .milestones li.earned .status,
-.stamps li.played .status {
+.stamps li.played .status,
+.tour-stops li.played .status {
   color: var(--color-accent);
   font-weight: bold;
 }
@@ -340,4 +360,10 @@ kbd {
 .stamps .play {
   margin-left: auto;
   padding: 6px 16px;
+}
+
+.tour-summary .next-stop {
+  margin-left: 8px;
+  color: var(--color-accent);
+  font-weight: bold;
 }
