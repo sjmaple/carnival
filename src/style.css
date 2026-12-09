@@ -272,6 +272,12 @@ kbd {
   color: var(--color-accent);
 }
 
+.midway-guide .challenge-status {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
 .passport h2 {
   margin: 24px 0 8px;
   color: var(--color-muted);
@@ -286,6 +292,7 @@ kbd {
 }
 
 .milestones,
+.challenges,
 .stamps {
   display: grid;
   gap: 10px;
@@ -295,6 +302,7 @@ kbd {
 }
 
 .milestones li,
+.challenges li,
 .stamps li {
   padding: 12px 16px;
   border: 2px solid var(--color-muted);
@@ -303,16 +311,19 @@ kbd {
 }
 
 .milestones li.earned,
+.challenges li.complete,
 .stamps li.played {
   border-color: var(--color-accent);
 }
 
 .milestones .name,
+.challenges .name,
 .stamps .name {
   font-weight: bold;
 }
 
 .milestones .status,
+.challenges .status,
 .stamps .status,
 .stamps .best {
   margin-left: 8px;
@@ -320,12 +331,14 @@ kbd {
 }
 
 .milestones li.earned .status,
+.challenges li.complete .status,
 .stamps li.played .status {
   color: var(--color-accent);
   font-weight: bold;
 }
 
-.milestones .description {
+.milestones .description,
+.challenges .description {
   margin: 4px 0 0;
   color: var(--color-muted);
 }

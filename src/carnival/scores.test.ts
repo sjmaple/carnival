@@ -53,4 +53,15 @@ describe('score board', () => {
     expect(() => board.record('water-cannon', -1)).toThrow();
     expect(() => board.record('water-cannon', Number.NaN)).toThrow();
   });
+
+  it('lists every stored score across games', () => {
+    let clock = 0;
+    const board = createScoreBoard(memoryStorage(), () => ++clock);
+    board.record('water-cannon', 0);
+    board.record('ring-toss', 15);
+    expect(board.history()).toEqual([
+      { gameId: 'water-cannon', score: 0, at: 1 },
+      { gameId: 'ring-toss', score: 15, at: 2 },
+    ]);
+  });
 });

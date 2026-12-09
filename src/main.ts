@@ -1,5 +1,11 @@
 import './style.css';
-import { applyTheme, bestScore, type CarnivalGame } from './carnival';
+import {
+  applyTheme,
+  bestScore,
+  challengeProgress,
+  scoreHistory,
+  type CarnivalGame,
+} from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
@@ -13,6 +19,13 @@ let stop: (() => void) | undefined;
 function bestText(game: CarnivalGame): string {
   const best = bestScore(game.id);
   return best === undefined ? 'No scores yet' : `Best: ${best}`;
+}
+
+function challenges() {
+  return challengeProgress(
+    scoreHistory(),
+    registry.all().map((game) => game.id),
+  );
 }
 
 function renderMidway() {
@@ -34,6 +47,7 @@ function renderMidway() {
         <h2>Booths</h2>
         <ul></ul>
         <a class="passport-link" href="#/passport">Your Carnival Passport</a>
+        <p class="challenge-status"></p>
       </nav>
       <div class="booth-card" aria-live="polite" hidden>
         <h2></h2>
@@ -51,6 +65,11 @@ function renderMidway() {
     item.querySelector('.best')!.textContent = bestText(game);
     guide.append(item);
   }
+
+  const progress = challenges();
+  const done = progress.filter((entry) => entry.complete).length;
+  app.querySelector('.challenge-status')!.textContent =
+    `Challenges: ${done} of ${progress.length} done`;
 
   const card = app.querySelector<HTMLElement>('.booth-card')!;
   const showBooth = (booth: BoothSlot | undefined) => {
@@ -100,6 +119,8 @@ function renderPassport() {
       <p class="passport-summary"></p>
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
+      <h2>Challenges</h2>
+      <ul class="challenges"></ul>
       <h2>Booths</h2>
       <ul class="stamps"></ul>
     </section>`;
@@ -117,6 +138,19 @@ function renderPassport() {
     item.querySelector('.status')!.textContent = milestone.earned ? 'Earned' : 'Not yet';
     item.querySelector('.description')!.textContent = milestone.description;
     milestones.append(item);
+  }
+
+  const challengeList = app.querySelector('.challenges')!;
+  for (const { challenge, progress, complete } of challenges()) {
+    const item = document.createElement('li');
+    item.classList.toggle('complete', complete);
+    item.innerHTML = `<span class="name"></span> <span class="status"></span><p class="description"></p>`;
+    item.querySelector('.name')!.textContent = challenge.name;
+    item.querySelector('.status')!.textContent = complete
+      ? 'Complete'
+      : `${progress} of ${challenge.target}`;
+    item.querySelector('.description')!.textContent = challenge.description;
+    challengeList.append(item);
   }
 
   const stamps = app.querySelector('.stamps')!;

@@ -42,7 +42,12 @@ export function createScoreBoard(storage: ScoreStorage, now: () => number = Date
     return top(gameId, 1)[0]?.score;
   }
 
-  return { record, best, top };
+  /** Every stored score, across all games, in the order they were kept. */
+  function history(): ScoreEntry[] {
+    return load();
+  }
+
+  return { record, best, top, history };
 }
 
 function browserStorage(): ScoreStorage {
@@ -64,3 +69,4 @@ const board = createScoreBoard(browserStorage());
 export const recordScore = board.record;
 export const bestScore = board.best;
 export const topScores = board.top;
+export const scoreHistory = board.history;
