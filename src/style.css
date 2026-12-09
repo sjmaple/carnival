@@ -285,6 +285,18 @@ kbd {
   font-size: 18px;
 }
 
+.passport-progress {
+  margin: 8px 0 0;
+}
+
+.passport-progress .next {
+  color: var(--color-accent);
+}
+
+.passport-progress.complete {
+  color: var(--color-accent);
+}
+
 .milestones,
 .stamps {
   display: grid;
