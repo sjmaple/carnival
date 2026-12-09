@@ -28,8 +28,23 @@ row can reach 5 x 30 + 5 x 20 = 250, if every throw were dead on.
 
 Your final score is saved to the carnival's score board when the round ends.
 
+## Recent rounds
+
+Under the stall is a results panel. Click or tap its heading to open or close
+it. Open, it lists your last five finished rounds, newest first, with the time
+each one ended and its score. Before your first round ends it says there are no
+rounds yet.
+
+The heading shows how the current round compares to the previous one: while you
+play, your score so far against the last finished round, and once a round ends,
+that round against the one before it. It needs an earlier round to compare with,
+so it says so until there is one. The rounds come from the carnival's score
+board, so they are the same scores the rest of the midway sees.
+
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `throwRing`,
-  `resolveThrow`, `step`) and the `ringToss` entry the midway registers.
+  `resolveThrow`, `step`), the results panel's helpers (`recentRounds`,
+  `compareRound`, `comparisonText`, `historyLines`) and the `ringToss` entry the
+  midway registers.
 - `game.test.ts`: tests for the game logic.

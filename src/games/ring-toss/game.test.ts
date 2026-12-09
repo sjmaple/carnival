@@ -1,16 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { createScoreBoard } from '../../carnival';
 import {
   AIM_LIMIT,
   FAR_LIMIT,
   FLIGHT_TIME,
   NEAR_LIMIT,
+  HISTORY_LENGTH,
   NECK_RADIUS,
   RINGS_PER_ROUND,
   ROW_DEPTHS,
   ROW_POINTS,
+  compareRound,
+  comparisonText,
   createState,
+  formatRoundTime,
+  historyLines,
   landingSpot,
   nudgeAim,
+  recentRounds,
   resolveThrow,
   setAim,
   step,
@@ -120,5 +127,77 @@ describe('ring toss', () => {
     nudgeAim(state, 1, 1, 0.1);
     expect(state.aimX).toBeGreaterThan(0);
     expect(state.aimZ).toBeGreaterThan(4);
+  });
+});
+
+/** A score board in memory, with a clock the test moves on by a minute per round. */
+function boardWithRounds(scores: number[]) {
+  const memory = new Map<string, string>();
+  let clock = new Date(2026, 11, 9, 9, 0).getTime();
+  const board = createScoreBoard(
+    {
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => void memory.set(key, value),
+    },
+    () => (clock += 60_000),
+  );
+  for (const score of scores) board.record('ring-toss', score);
+  return recentRounds(board.top('ring-toss', Infinity));
+}
+
+describe('ring toss round history', () => {
+  it('shows a placeholder and no trend before any round is finished', () => {
+    const history = boardWithRounds([]);
+    expect(history).toEqual([]);
+    expect(historyLines(history)).toEqual(['No rounds yet. Finish a round to see it here.']);
+    expect(compareRound(createState(), history)).toBeNull();
+    expect(comparisonText(null)).toBe('No earlier round to compare yet');
+  });
+
+  it('lists the five most recent rounds, newest first, with score and time', () => {
+    const history = boardWithRounds([90, 250, 40, 0, 120, 60, 30]);
+    expect(HISTORY_LENGTH).toBe(5);
+    expect(history.map((entry) => entry.score)).toEqual([30, 60, 120, 0, 40]);
+    expect(historyLines(history)).toEqual([
+      '09:07  30 points',
+      '09:06  60 points',
+      '09:05  120 points',
+      '09:04  0 points',
+      '09:03  40 points',
+    ]);
+  });
+
+  it('formats the time a round finished as hours and minutes', () => {
+    expect(formatRoundTime(new Date(2026, 0, 1, 9, 5).getTime())).toBe('09:05');
+    expect(formatRoundTime(new Date(2026, 0, 1, 21, 45).getTime())).toBe('21:45');
+  });
+
+  it('needs two finished rounds before an ended round shows a trend', () => {
+    const over = { phase: 'over' as const, score: 80 };
+    expect(compareRound(over, boardWithRounds([80]))).toBeNull();
+    expect(compareRound(over, boardWithRounds([50, 80]))).toEqual({
+      score: 80,
+      previous: 50,
+      difference: 30,
+    });
+  });
+
+  it('compares a round in play with the last finished round', () => {
+    const history = boardWithRounds([120, 70]);
+    const playing = { ...createState(), score: 40 };
+    expect(compareRound(playing, history)).toEqual({ score: 40, previous: 70, difference: -30 });
+  });
+
+  it('describes the trend up, down or level, a zero score included', () => {
+    expect(comparisonText({ score: 80, previous: 50, difference: 30 })).toBe(
+      '30 up on last round (50)',
+    );
+    expect(comparisonText({ score: 0, previous: 50, difference: -50 })).toBe(
+      '50 down on last round (50)',
+    );
+    expect(comparisonText({ score: 0, previous: 0, difference: 0 })).toBe(
+      'Level with last round (0)',
+    );
+    expect(compareRound({ phase: 'over', score: 20 }, boardWithRounds([0, 20]))?.previous).toBe(0);
   });
 });
