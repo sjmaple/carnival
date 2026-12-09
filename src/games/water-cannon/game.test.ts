@@ -5,6 +5,7 @@ import {
   createState,
   fire,
   isHit,
+  replayPrompt,
   scoreForHit,
   step,
   type Target,
@@ -70,6 +71,10 @@ describe('water cannon', () => {
   it('detects a hit inside the target and a miss outside it', () => {
     expect(isHit({ x: 410, y: 210, vx: 0, vy: 0 }, target)).toBe(true);
     expect(isHit({ x: 460, y: 200, vx: 0, vy: 0 }, target)).toBe(false);
+  });
+
+  it('shows the round score on the restart prompt', () => {
+    expect(replayPrompt(120)).toBe('Round score 120. Click to play again');
   });
 
   it('scores a fast target higher than a slow one', () => {
