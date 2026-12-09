@@ -10,3 +10,5 @@ Read the Linear acceptance criteria and AGENTS.md before editing. Follow the sha
 ## Learned implementation guidance
 
 Add narrowly scoped rules here only when real review evidence shows a repeated mistake. Keep each rule actionable and testable.
+
+- **A score of 0 is a valid score.** Applies to any change that records, counts, ranks or displays scores (round-end saving, Passport progress, midway text). Never use a truthiness test (`!score`, `!best`, `best ? … : …`, `score || …`) to decide whether a score exists or should be saved, counted or shown; compare with `undefined` explicitly, and save a finished round exactly once whatever its score. Test expectation: add a focused test that a finished round scoring 0 is recorded, counted as played and displayed as a score, while an unfinished round is not saved.
