@@ -17,7 +17,7 @@ Your final score is saved to the carnival's score board once, when the round end
 
 ## Files
 
-- `game.ts`: the game logic (`createState`, `spawn`, `pop`, `step`) and the
+- `game.ts`: the game logic (`createState`, `spawn`, `pop`, `step`, `saveFinishedRound`) and the
   `balloonPop` entry the midway registers.
 - `game.test.ts`: tests for scoring and the round timer, which run on a fake clock
   by passing `dt` to `step`.
