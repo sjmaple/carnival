@@ -285,6 +285,11 @@ kbd {
   font-size: 18px;
 }
 
+.passport-last-round {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+}
+
 .milestones,
 .stamps {
   display: grid;

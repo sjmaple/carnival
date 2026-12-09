@@ -1,4 +1,4 @@
-import type { CarnivalGame } from '../carnival';
+import type { CarnivalGame, ScoreEntry } from '../carnival';
 
 /**
  * The Carnival Passport: which booths a player has played and the milestones
@@ -65,4 +65,27 @@ export function passportFor(
       },
     ],
   };
+}
+
+export interface LastRound {
+  game: CarnivalGame;
+  score: number;
+}
+
+/**
+ * The most recently completed round at any registered booth, or undefined before
+ * the first one. The score store always keeps a booth's newest entry, so reading
+ * every stored entry per booth is enough to find it.
+ */
+export function lastRoundFor(
+  games: readonly CarnivalGame[],
+  topScores: (gameId: string, count: number) => readonly ScoreEntry[],
+): LastRound | undefined {
+  let latest: (LastRound & { at: number }) | undefined;
+  for (const game of games) {
+    for (const entry of topScores(game.id, Infinity)) {
+      if (!latest || entry.at > latest.at) latest = { game, score: entry.score, at: entry.at };
+    }
+  }
+  return latest && { game: latest.game, score: latest.score };
 }

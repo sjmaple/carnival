@@ -1,9 +1,9 @@
 import './style.css';
-import { applyTheme, bestScore, type CarnivalGame } from './carnival';
+import { applyTheme, bestScore, topScores, type CarnivalGame } from './carnival';
 import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
-import { passportFor } from './passport/passport';
+import { lastRoundFor, passportFor } from './passport/passport';
 
 applyTheme();
 
@@ -91,6 +91,7 @@ function renderGame(game: CarnivalGame) {
 function renderPassport() {
   document.body.dataset.view = 'passport';
   const passport = passportFor(registry.all(), bestScore);
+  const lastRound = lastRoundFor(registry.all(), topScores);
   app.innerHTML = `
     <section class="passport">
       <div class="game-header">
@@ -98,6 +99,7 @@ function renderPassport() {
         <h1>Carnival Passport</h1>
       </div>
       <p class="passport-summary"></p>
+      <p class="passport-last-round" hidden></p>
       <h2>Milestones</h2>
       <ul class="milestones"></ul>
       <h2>Booths</h2>
@@ -107,6 +109,12 @@ function renderPassport() {
   const total = passport.stamps.length;
   app.querySelector('.passport-summary')!.textContent =
     `You've played ${passport.playedCount} of ${total} ${total === 1 ? 'booth' : 'booths'}.`;
+
+  if (lastRound) {
+    const line = app.querySelector<HTMLElement>('.passport-last-round')!;
+    line.textContent = `Last round: ${lastRound.game.name}, ${lastRound.score}`;
+    line.hidden = false;
+  }
 
   const milestones = app.querySelector('.milestones')!;
   for (const milestone of passport.milestones) {
