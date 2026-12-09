@@ -1,4 +1,11 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import {
+  canvasFont,
+  recordScore,
+  theme,
+  topScores,
+  type CarnivalGame,
+  type ScoreEntry,
+} from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -24,6 +31,10 @@ export const AIM_SPEED = 2.5;
 export const AIM_LIMIT = 2.5;
 /** A hit knocks a coconut off when its speed times its centrality reaches this. */
 export const KNOCK_IMPULSE = 5;
+
+export const RECENT_ROUNDS_LIMIT = 3;
+/** The shared score board keeps at most this many rounds per game. */
+const HISTORY_SIZE = 50;
 
 export const POINTS = { knock: 100, wobble: 10, clearBonus: 200, ballLeft: 50 } as const;
 
@@ -84,6 +95,21 @@ export function createState(): CoconutShyState {
     last: null,
     phase: 'playing',
   };
+}
+
+/** The most recent finished rounds from the score board, newest first. */
+export function recentRounds(
+  entries: readonly ScoreEntry[],
+  limit: number = RECENT_ROUNDS_LIMIT,
+): ScoreEntry[] {
+  return [...entries].sort((a, b) => b.at - a.at).slice(0, limit);
+}
+
+/** Lines for the recent-rounds panel. */
+export function recentRoundsLines(rounds: readonly ScoreEntry[]): string[] {
+  return rounds.length === 0
+    ? ['No completed rounds yet']
+    : rounds.map((round, i) => `${i + 1}. ${round.score}`);
 }
 
 export function setAim(state: CoconutShyState, x: number): void {
@@ -231,7 +257,7 @@ const OUTCOME_TEXT: Record<Outcome['kind'], string> = {
   knock: 'Knocked off! +100',
 };
 
-function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
+function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState, rounds: ScoreEntry[]) {
   const { colors } = theme;
 
   ctx.fillStyle = colors.background;
@@ -338,6 +364,18 @@ function draw(ctx: CanvasRenderingContext2D, state: CoconutShyState) {
     ctx.fillStyle = colors.text;
     ctx.font = canvasFont('body');
     ctx.fillText('Click or press Space to play again', WIDTH / 2, HEIGHT / 2 + 40);
+
+    // Recent rounds panel, below the summary.
+    const top = HEIGHT / 2 + 70;
+    const lines = recentRoundsLines(rounds);
+    ctx.fillStyle = colors.surface;
+    ctx.fillRect(WIDTH / 2 - 110, top, 220, 36 + lines.length * 24);
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont('small', 'bold');
+    ctx.fillText('Recent rounds', WIDTH / 2, top + 22);
+    ctx.fillStyle = colors.text;
+    ctx.font = canvasFont('small');
+    lines.forEach((line, i) => ctx.fillText(line, WIDTH / 2, top + 46 + i * 24));
   }
 }
 
@@ -354,6 +392,7 @@ export const coconutShy: CarnivalGame = {
 
     let state = createState();
     let scoreRecorded = false;
+    let rounds: ScoreEntry[] = [];
     const held = { left: false, right: false };
 
     const restart = () => {
@@ -409,8 +448,9 @@ export const coconutShy: CarnivalGame = {
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(coconutShy.id, state.score);
         scoreRecorded = true;
+        rounds = recentRounds(topScores(coconutShy.id, HISTORY_SIZE));
       }
-      draw(ctx, state);
+      draw(ctx, state, rounds);
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);

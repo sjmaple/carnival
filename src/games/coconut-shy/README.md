@@ -30,8 +30,12 @@ A perfect round knocks off a coconut with each of the first five balls:
 
 Your final score is saved to the carnival's score board when the round ends.
 
+The game over screen also shows a "Recent rounds" panel: your last three
+finished rounds from the score board, newest first, including the round you just
+played. Before any round is finished it reads "No completed rounds yet".
+
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `startCharge`, `throwBall`,
-  `resolveThrow`, `step`) and the `coconutShy` entry the midway registers.
+  `resolveThrow`, `step`, `recentRounds`) and the `coconutShy` entry the midway registers.
 - `game.test.ts`: tests for the game logic.
