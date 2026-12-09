@@ -1,4 +1,11 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import {
+  canvasFont,
+  recordScore,
+  theme,
+  topScores,
+  type CarnivalGame,
+  type ScoreEntry,
+} from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -141,6 +148,60 @@ export function step(state: RingTossState, dt: number): void {
   if (state.phase === 'playing' && !state.ring && state.rings === 0) state.phase = 'over';
 }
 
+/** How many completed rounds the results panel lists. */
+export const HISTORY_LENGTH = 5;
+
+/** The most recent completed rounds, newest first. */
+export function recentRounds(
+  entries: readonly ScoreEntry[],
+  count: number = HISTORY_LENGTH,
+): ScoreEntry[] {
+  return [...entries].sort((a, b) => b.at - a.at).slice(0, count);
+}
+
+export interface RoundComparison {
+  score: number;
+  previous: number;
+  /** The round's score minus the previous round's. */
+  difference: number;
+}
+
+/**
+ * How the current round compares to the one before it. While playing, that is
+ * the last completed round. Once the round is over and recorded, it is the
+ * newest entry in `history`, so the comparison is with the one after it.
+ * Returns null when there is no earlier round yet.
+ */
+export function compareRound(
+  state: Pick<RingTossState, 'phase' | 'score'>,
+  history: readonly ScoreEntry[],
+): RoundComparison | null {
+  const previous = history[state.phase === 'over' ? 1 : 0];
+  if (previous === undefined) return null;
+  return { score: state.score, previous: previous.score, difference: state.score - previous.score };
+}
+
+export function comparisonText(comparison: RoundComparison | null): string {
+  if (!comparison) return 'No earlier round to compare yet';
+  const { difference, previous } = comparison;
+  if (difference === 0) return `Level with last round (${previous})`;
+  const direction = difference > 0 ? 'up' : 'down';
+  return `${Math.abs(difference)} ${direction} on last round (${previous})`;
+}
+
+/** When a round finished, as local hours and minutes, e.g. "09:05". */
+export function formatRoundTime(at: number): string {
+  const date = new Date(at);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** The lines the results panel lists, newest round first. */
+export function historyLines(history: readonly ScoreEntry[]): string[] {
+  if (history.length === 0) return ['No rounds yet. Finish a round to see it here.'];
+  return history.map((entry) => `${formatRoundTime(entry.at)}  ${entry.score} points`);
+}
+
 // Drawing: a simple perspective from just behind the throwing line.
 const CAMERA_BACK = 1;
 const CAMERA_HEIGHT = 1.2;
@@ -276,6 +337,49 @@ export const ringToss: CarnivalGame = {
 
     let state = createState();
     let scoreRecorded = false;
+    // Every stored round, so the newest few survive the store's top-score sort.
+    const loadHistory = () => recentRounds(topScores(ringToss.id, Infinity));
+    let history = loadHistory();
+
+    // The results panel sits under the canvas as plain HTML, so it reads at
+    // full size on a phone instead of shrinking with the canvas.
+    const panel = document.createElement('details');
+    const summary = document.createElement('summary');
+    const list = document.createElement('ol');
+    panel.setAttribute('aria-label', 'Ring Toss recent rounds');
+    Object.assign(panel.style, {
+      marginTop: '12px',
+      padding: '8px 16px',
+      borderRadius: 'var(--radius)',
+      background: 'var(--color-surface)',
+      color: 'var(--color-text)',
+      fontFamily: 'var(--font-family)',
+      fontSize: `${theme.font.body}px`,
+    });
+    Object.assign(summary.style, { cursor: 'pointer', padding: '8px 0', minHeight: '28px' });
+    Object.assign(list.style, {
+      margin: '0 0 8px',
+      padding: '0',
+      listStyle: 'none',
+      color: 'var(--color-muted)',
+    });
+    panel.append(summary, list);
+    canvas.after(panel);
+
+    const renderHistory = () => {
+      list.replaceChildren(
+        ...historyLines(history).map((line) => {
+          const item = document.createElement('li');
+          item.textContent = line;
+          return item;
+        }),
+      );
+    };
+    const renderTrend = () => {
+      const text = `Recent rounds: ${comparisonText(compareRound(state, history))}`;
+      if (summary.textContent !== text) summary.textContent = text;
+    };
+    renderHistory();
     const held = { left: false, right: false, up: false, down: false };
 
     const throwOrRestart = () => {
@@ -308,6 +412,8 @@ export const ringToss: CarnivalGame = {
       return null;
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      // Space on the panel's summary opens it rather than throwing.
+      if (panel.contains(event.target as Node)) return;
       const direction = keyToHeld(event.key);
       if (direction) held[direction] = true;
       else if (event.key === ' ') {
@@ -340,7 +446,10 @@ export const ringToss: CarnivalGame = {
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(ringToss.id, state.score);
         scoreRecorded = true;
+        history = loadHistory();
+        renderHistory();
       }
+      renderTrend();
       draw(ctx, state);
       frame = requestAnimationFrame(loop);
     };
@@ -352,6 +461,7 @@ export const ringToss: CarnivalGame = {
       canvas.removeEventListener('pointerdown', onDown);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      panel.remove();
     };
   },
 };
