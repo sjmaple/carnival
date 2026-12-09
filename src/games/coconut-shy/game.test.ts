@@ -7,6 +7,9 @@ import {
   POINTS,
   createState,
   nudgeAim,
+  recentRounds,
+  recentRoundsLines,
+  RECENT_ROUNDS_LIMIT,
   resolveThrow,
   setAim,
   startCharge,
@@ -145,5 +148,28 @@ describe('coconut shy', () => {
     expect(throwBall(state)).toBe(true);
     expect(throwBall(state)).toBe(false);
     expect(state.balls).toBe(BALLS_PER_ROUND - 1);
+  });
+});
+
+describe('recent rounds', () => {
+  const entry = (score: number, at: number) => ({ gameId: 'coconut-shy', score, at });
+
+  it('lists the newest round first, whatever the score', () => {
+    const rounds = recentRounds([entry(500, 1), entry(100, 3), entry(300, 2)]);
+    expect(rounds.map((r) => r.score)).toEqual([100, 300, 500]);
+  });
+
+  it('shows at most three rounds', () => {
+    const entries = [1, 2, 3, 4, 5].map((n) => entry(n * 10, n));
+    expect(RECENT_ROUNDS_LIMIT).toBe(3);
+    expect(recentRounds(entries).map((r) => r.score)).toEqual([50, 40, 30]);
+  });
+
+  it('says so when there are no completed rounds', () => {
+    expect(recentRoundsLines(recentRounds([]))).toEqual(['No completed rounds yet']);
+  });
+
+  it('numbers the rounds it shows', () => {
+    expect(recentRoundsLines([entry(200, 2), entry(50, 1)])).toEqual(['1. 200', '2. 50']);
   });
 });
