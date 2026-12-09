@@ -266,10 +266,16 @@
   },
   "schedules": {
     "nightly-score-review-learning": {
-      "cron": "0 2 * * 0",
+      "cron": "0 0 * * *",
       "timezone": "Europe/London",
       "action": "learn-from-agentic-review",
-      "description": "Sunday review mining: record a Finding for repeated implementation mistakes."
+      "description": "Nightly review mining: record a Finding for repeated implementation mistakes."
+    },
+    "nightly-human-review-learning": {
+      "cron": "0 0 * * *",
+      "timezone": "Europe/London",
+      "action": "learn-from-human-review",
+      "description": "Nightly human review mining: propose a detection guard and implementation guidance."
     }
   }
 }
