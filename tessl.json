@@ -73,7 +73,7 @@
         "Ticket to PR"
       ]
     },
-    "learn-from-recurring-code-review-issues": {
+    "learn-from-agentic-review": {
       "skill": "file:tessl-factory#mine-recurring-review-findings",
       "agent": "claude",
       "model": "claude-sonnet-5-5",
@@ -90,7 +90,7 @@
         "Feedback Loops"
       ]
     },
-    "fix-findings": {
+    "finding-to-pr": {
       "skill": "file:tessl-factory#propose-context-from-finding",
       "environment": "carnival-factory",
       "agent": "claude",
@@ -257,7 +257,7 @@
         ]
       },
       "action": {
-        "use": "fix-findings",
+        "use": "finding-to-pr",
         "inputs": {
           "FINDING_ID": "{{ event.finding.id }}"
         }
@@ -268,7 +268,7 @@
     "nightly-score-review-learning": {
       "cron": "0 2 * * 0",
       "timezone": "Europe/London",
-      "action": "learn-from-recurring-code-review-issues",
+      "action": "learn-from-agentic-review",
       "description": "Sunday review mining: record a Finding for repeated implementation mistakes."
     }
   }
