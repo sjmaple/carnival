@@ -4,9 +4,13 @@ import { pathToFileURL } from 'node:url';
 
 const projectId = '01a164c3-d56d-7235-a985-b6f062099c14';
 const routeTag = 'carnival-review-context-v1';
+const humanRouteTag = 'carnival-human-review-v1';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const reviewUrl =
   /^https:\/\/github\.com\/sjmaple\/carnival\/pull\/([1-9]\d*)#discussion_r[1-9]\d*$/;
+
+const humanCommentUrl =
+  /^https:\/\/github\.com\/sjmaple\/carnival\/pull\/([1-9]\d*)#(?:issuecomment-[1-9]\d*|discussion_r[1-9]\d*)$/;
 
 export function verifyHandoff(events, result, expected) {
   if (!uuid.test(expected ?? '') || !Array.isArray(events) || events.length !== 1)
@@ -30,26 +34,33 @@ export function verifyHandoff(events, result, expected) {
     recordProject !== projectId ||
     attributes.state !== 'open' ||
     !Array.isArray(attributes.tags) ||
-    !attributes.tags.includes(routeTag)
+    attributes.tags.includes(routeTag) === attributes.tags.includes(humanRouteTag)
   )
     throw new Error('Finding is not an open Carnival review-learning record');
   const observations = attributes.observations ?? finding.observations ?? result.observations;
   if (!Array.isArray(observations)) throw new Error('Missing observations');
+  const human = attributes.tags.includes(humanRouteTag);
   const sources = new Map();
+  const runIds = new Set();
   for (const raw of observations) {
     const observation = raw.attributes ?? raw;
     if (!uuid.test(observation?.runId ?? '') || !Array.isArray(observation.evidence)) continue;
     for (const link of observation.evidence) {
       if (typeof link !== 'string') continue;
-      const match = link.match(reviewUrl);
-      if (match) sources.set(match[1], link);
+      const match = link.match(human ? humanCommentUrl : reviewUrl);
+      if (match) {
+        sources.set(match[1], link);
+        runIds.add(observation.runId);
+      }
     }
   }
-  if (sources.size < 2) throw new Error('Fewer than two distinct source PRs with run provenance');
+  if (sources.size < (human ? 1 : 2)) throw new Error('Insufficient distinct source PRs with run provenance');
   return {
     id: expected,
     branch: 'carnival/finding-' + expected.toLowerCase(),
     evidence: [...sources.values()],
+    kind: human ? 'human' : 'agentic',
+    runIds: [...runIds],
   };
 }
 
