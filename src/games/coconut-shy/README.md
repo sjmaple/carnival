@@ -28,10 +28,13 @@ wooden balls.
 A perfect round knocks off a coconut with each of the first five balls:
 500 + 200 + 50 = 750.
 
+The end screen lists how many points came from each row above (knocks, wobbles,
+the clear bonus and the balls left), and the rows add up to your final score.
+
 Your final score is saved to the carnival's score board when the round ends.
 
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `startCharge`, `throwBall`,
-  `resolveThrow`, `step`) and the `coconutShy` entry the midway registers.
+  `resolveThrow`, `breakdownLines`, `step`) and the `coconutShy` entry the midway registers.
 - `game.test.ts`: tests for the game logic.
