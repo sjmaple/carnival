@@ -15,6 +15,9 @@ Pop the balloons as they rise before the 30 seconds run out.
 
 Your final score is saved to the carnival's score board once, when the round ends.
 
+With sound effects turned on in the carnival's Settings, each pop chimes and the
+end of the round plays a fanfare.
+
 ## Files
 
 - `game.ts`: the game logic (`createState`, `spawn`, `pop`, `step`) and the

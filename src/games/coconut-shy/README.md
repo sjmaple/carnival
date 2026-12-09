@@ -30,6 +30,9 @@ A perfect round knocks off a coconut with each of the first five balls:
 
 Your final score is saved to the carnival's score board when the round ends.
 
+With sound effects turned on in the carnival's Settings, a knock or a wobble
+chimes and the end of the round plays a fanfare.
+
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `startCharge`, `throwBall`,

@@ -4,8 +4,10 @@ import { registry } from './games';
 import { startMidway } from './midway/midway';
 import type { BoothSlot } from './midway/world';
 import { passportFor } from './passport/passport';
+import { mountSettings } from './settings/settings-panel';
 
 applyTheme();
+mountSettings(document.querySelector<HTMLButtonElement>('.settings-button')!);
 
 const app = document.querySelector<HTMLElement>('#app')!;
 let stop: (() => void) | undefined;

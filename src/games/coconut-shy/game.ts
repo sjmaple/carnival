@@ -1,4 +1,4 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import { canvasFont, playSound, recordScore, theme, type CarnivalGame } from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -405,10 +405,13 @@ export const coconutShy: CarnivalGame = {
       last = time;
       if (held.left) nudgeAim(state, -1, dt);
       if (held.right) nudgeAim(state, 1, dt);
+      const scoreBefore = state.score;
       step(state, dt);
+      if (state.score > scoreBefore && state.phase === 'playing') playSound('hit');
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(coconutShy.id, state.score);
         scoreRecorded = true;
+        playSound('round-over');
       }
       draw(ctx, state);
       frame = requestAnimationFrame(loop);

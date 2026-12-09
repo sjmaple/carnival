@@ -1,4 +1,4 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import { canvasFont, playSound, recordScore, theme, type CarnivalGame } from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -336,10 +336,13 @@ export const ringToss: CarnivalGame = {
         Number(held.up) - Number(held.down),
         dt,
       );
+      const scoreBefore = state.score;
       step(state, dt);
+      if (state.score > scoreBefore && state.phase === 'playing') playSound('hit');
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(ringToss.id, state.score);
         scoreRecorded = true;
+        playSound('round-over');
       }
       draw(ctx, state);
       frame = requestAnimationFrame(loop);

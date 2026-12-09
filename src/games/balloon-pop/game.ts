@@ -1,4 +1,4 @@
-import { canvasFont, recordScore, theme, type CarnivalGame } from '../../carnival';
+import { canvasFont, playSound, recordScore, theme, type CarnivalGame } from '../../carnival';
 
 const { width: WIDTH, height: HEIGHT } = theme.canvas;
 
@@ -147,11 +147,12 @@ export const balloonPop: CarnivalGame = {
         return;
       }
       const rect = canvas.getBoundingClientRect();
-      pop(
+      const popped = pop(
         state,
         ((event.clientX - rect.left) / rect.width) * WIDTH,
         ((event.clientY - rect.top) / rect.height) * HEIGHT,
       );
+      if (popped) playSound('hit');
     };
     canvas.addEventListener('pointerdown', onDown);
 
@@ -165,6 +166,7 @@ export const balloonPop: CarnivalGame = {
       if (state.phase === 'over' && !scoreRecorded) {
         recordScore(balloonPop.id, state.score);
         scoreRecorded = true;
+        playSound('round-over');
       }
       draw(ctx, state);
       frame = requestAnimationFrame(loop);

@@ -17,6 +17,7 @@ a {
 }
 
 .awning {
+  position: relative;
   padding: 20px 16px 28px;
   text-align: center;
   background: repeating-linear-gradient(
@@ -340,4 +341,67 @@ kbd {
 .stamps .play {
   margin-left: auto;
   padding: 6px 16px;
+}
+
+.settings-button {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  padding: 6px 14px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.settings-button:hover,
+.settings-button:focus-visible {
+  background: var(--color-surface);
+}
+
+.settings {
+  width: min(360px, calc(100% - 32px));
+  padding: 16px 20px;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.settings::backdrop {
+  background: color-mix(in srgb, var(--color-background) 70%, transparent);
+}
+
+.settings h2 {
+  margin: 0 0 12px;
+}
+
+.setting {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.setting input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-accent);
+}
+
+.setting-help {
+  margin: 6px 0 16px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.settings .play {
+  border: 0;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
 }

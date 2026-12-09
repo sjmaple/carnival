@@ -28,6 +28,9 @@ row can reach 5 x 30 + 5 x 20 = 250, if every throw were dead on.
 
 Your final score is saved to the carnival's score board when the round ends.
 
+With sound effects turned on in the carnival's Settings, a ringer chimes and the
+end of the round plays a fanfare.
+
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `throwRing`,

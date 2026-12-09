@@ -43,9 +43,14 @@ src/
   passport/               the Carnival Passport page (#/passport)
     passport.ts           booths played and milestones, from stored scores
     passport.test.ts
+  settings/
+    settings-panel.ts     the Settings dialog the header button opens on every page
   carnival/               shared base every game uses
     registry.ts           the CarnivalGame shape and the registry
     scores.ts             recordScore, bestScore, topScores
+    settings.ts           getSettings, updateSettings: saved player preferences
+    sound.ts              playSound: sound effects, silent unless turned on in Settings
+    storage.ts            local storage, with an in-memory fallback
     prizes.ts             prize tiers
     theme.ts              colours, fonts and sizes
   games/

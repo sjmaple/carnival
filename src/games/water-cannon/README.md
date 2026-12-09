@@ -20,6 +20,9 @@ Each target scores 10 points for every 60 px/s of speed, rounded up:
 
 Your final score is saved to the carnival's score board when the game ends.
 
+With sound effects turned on in the carnival's Settings, a soaked target chimes
+and the end of the game plays a fanfare.
+
 ## Options
 
 Add `?shots=25` to the page URL to change the size of the tank, for example
