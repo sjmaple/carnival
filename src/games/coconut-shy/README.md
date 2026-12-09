@@ -29,9 +29,12 @@ A perfect round knocks off a coconut with each of the first five balls:
 500 + 200 + 50 = 750.
 
 Your final score is saved to the carnival's score board when the round ends.
+The results screen shows the round's score next to your personal best, with a
+special message when you set a new best (or your first score). Matching your
+best isn't a new best.
 
 ## Files
 
 - `game.ts`: the game logic (`createState`, `setAim`, `startCharge`, `throwBall`,
-  `resolveThrow`, `step`) and the `coconutShy` entry the midway registers.
+  `resolveThrow`, `step`, `compareWithBest`) and the `coconutShy` entry the midway registers.
 - `game.test.ts`: tests for the game logic.
