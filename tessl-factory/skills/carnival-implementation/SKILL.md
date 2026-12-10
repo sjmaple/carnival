@@ -10,3 +10,5 @@ Read the Linear acceptance criteria and AGENTS.md before editing. Follow the sha
 ## Learned implementation guidance
 
 Add narrowly scoped rules here only when real review evidence shows a repeated mistake. Keep each rule actionable and testable.
+
+- **Booth-specific empty-state copy names the booth.** When you add or change a player-visible prompt tied to one booth (for example "Play a round to set your best score"), build it from the game's name, such as ``Play a round of ${game.name} to set your best score``, so it makes sense read on its own. Leave unrelated existing copy alone. Test expectation: a focused test of the prompt helper asserts the returned text contains the game's name.

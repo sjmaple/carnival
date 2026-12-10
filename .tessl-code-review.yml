@@ -20,3 +20,9 @@ lenses:
       - 'src/games/index.ts'
       - 'src/games/**/game.ts'
       - 'src/carnival/registry.ts'
+  - ref: ./review-lenses/carnival-booth-empty-state/SKILL.md
+    globs:
+      - 'src/main.ts'
+      - 'src/midway/**/*.ts'
+      - 'src/games/**/game.ts'
+      - '!src/**/*.test.ts'
