@@ -10,3 +10,5 @@ Read the Linear acceptance criteria and AGENTS.md before editing. Follow the sha
 ## Learned implementation guidance
 
 Add narrowly scoped rules here only when real review evidence shows a repeated mistake. Keep each rule actionable and testable.
+
+- When adding or changing an exported helper in `src/` that takes a state or other object, type the parameter as only the fields the body reads (for example `Pick<BalloonPopState, 'phase' | 'score'>`), not the whole type. Leave unchanged existing helpers alone. Test expectation: the helper's unit test passes a minimal object containing just those fields, with no unrelated state.
