@@ -1,0 +1,14 @@
+{
+  "name": "New exported helpers take only the state they read",
+  "instruction": "Judge only exported functions that are added or whose signature or body is changed in the diff. Fail when such a function takes a whole state or object type as a parameter but its body reads only a few named fields, and a narrower parameter type such as Pick<State, 'a' | 'b'> or separate parameters would work. Pass helpers that read most of the object, helpers that pass the whole object on to another function that needs it, unchanged existing helpers, non-exported functions and test files. Name the changed signature and the fields actually read.",
+  "relevant_when": "The production TypeScript diff adds or changes an exported function with an object or game-state parameter. Return N/A otherwise.",
+  "context": "The maintainer's convention for all Carnival PRs is that new or changed exported helpers accept only the state fields they read, e.g. Pick<BalloonPopState, 'phase' | 'score'>. This keeps helpers independent of unrelated game state and easier to test.",
+  "scope": "diff",
+  "scope_reason": "Only helpers added or changed by the PR are in scope; existing helpers are not flagged.",
+  "checklist": [
+    {
+      "name": "narrow-helper-input",
+      "rule": "Each added or changed exported helper types its parameter as only the fields its body reads."
+    }
+  ]
+}
